@@ -1,0 +1,6 @@
+{
+  "name": "Advrt Verse AI",
+  "description": "Commercial-grade AI advertising platform for creating 60-180 second AI videos, advertising images, posters, banners, logos, scripts, and voiceovers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

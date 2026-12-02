@@ -1,0 +1,272 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection check document (non-sensitive connectivity test)
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'sevenjoel326@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'companyName', 'photoUrl', 'role', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        (!('companyName' in data) || (data.companyName is string && data.companyName.size() <= 140)) &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000)) &&
+        data.role in ['user', 'admin'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['userId', 'title', 'type', 'status', 'isFavorite', 'isArchived', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'userId', 'title', 'type', 'status', 'targetDurationSeconds', 'actualDurationSeconds',
+          'jobId', 'aspectRatio', 'style', 'thumbnailUrl', 'outputUrl', 'summary',
+          'payload', 'creditCost', 'isFavorite', 'isArchived', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.type in ['video', 'image', 'poster', 'banner', 'logo', 'product_ad', 'social_ad', 'script', 'voiceover', 'music', 'campaign'] &&
+        data.status in ['draft', 'queued', 'preparing_script', 'creating_storyboard', 'generating_scenes', 'producing_voiceover', 'editing_video', 'rendering', 'completed', 'failed'] &&
+        (!('targetDurationSeconds' in data) || (data.targetDurationSeconds is number && data.targetDurationSeconds >= 0 && data.targetDurationSeconds <= 600)) &&
+        (!('actualDurationSeconds' in data) || (data.actualDurationSeconds is number && data.actualDurationSeconds >= 0 && data.actualDurationSeconds <= 600)) &&
+        (!('jobId' in data) || (data.jobId is string && data.jobId.size() <= 128)) &&
+        (!('aspectRatio' in data) || (data.aspectRatio is string && data.aspectRatio.size() <= 20)) &&
+        (!('style' in data) || (data.style is string && data.style.size() <= 80)) &&
+        (!('thumbnailUrl' in data) || (data.thumbnailUrl is string && data.thumbnailUrl.size() <= 2000)) &&
+        (!('outputUrl' in data) || (data.outputUrl is string && data.outputUrl.size() <= 2000)) &&
+        (!('summary' in data) || (data.summary is string && data.summary.size() <= 2000)) &&
+        (!('payload' in data) || data.payload is map) &&
+        (!('creditCost' in data) || (data.creditCost is number && data.creditCost >= 0 && data.creditCost <= 100000)) &&
+        data.isFavorite is bool &&
+        data.isArchived is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBrandKit(data) {
+      return data.keys().hasAll(['userId', 'businessName', 'primaryColor', 'secondaryColor', 'accentColor', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'userId', 'businessName', 'tagline', 'description', 'primaryColor', 'secondaryColor',
+          'accentColor', 'fontDisplay', 'fontBody', 'logoUrl', 'website', 'contactEmail',
+          'socialHandle', 'guidelines', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 140 &&
+        (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 200)) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
+        data.primaryColor is string && data.primaryColor.size() >= 3 && data.primaryColor.size() <= 20 &&
+        data.secondaryColor is string && data.secondaryColor.size() >= 3 && data.secondaryColor.size() <= 20 &&
+        data.accentColor is string && data.accentColor.size() >= 3 && data.accentColor.size() <= 20 &&
+        (!('fontDisplay' in data) || (data.fontDisplay is string && data.fontDisplay.size() <= 80)) &&
+        (!('fontBody' in data) || (data.fontBody is string && data.fontBody.size() <= 80)) &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 2000)) &&
+        (!('website' in data) || (data.website is string && data.website.size() <= 500)) &&
+        (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 254)) &&
+        (!('socialHandle' in data) || (data.socialHandle is string && data.socialHandle.size() <= 120)) &&
+        (!('guidelines' in data) || (data.guidelines is string && data.guidelines.size() <= 3000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTemplate(data) {
+      return data.keys().hasAll(['title', 'category', 'type', 'description', 'priceCredits', 'creatorName', 'isPublished', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'title', 'category', 'type', 'aspectRatio', 'durationSeconds', 'previewImageUrl',
+          'description', 'priceCredits', 'creatorName', 'creatorId', 'downloadsCount',
+          'rating', 'promptSeed', 'isPublished', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.type in ['video', 'image', 'poster', 'banner', 'logo', 'social_ad', 'campaign'] &&
+        (!('aspectRatio' in data) || (data.aspectRatio is string && data.aspectRatio.size() <= 20)) &&
+        (!('durationSeconds' in data) || (data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 600)) &&
+        (!('previewImageUrl' in data) || (data.previewImageUrl is string && data.previewImageUrl.size() <= 2000)) &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 1000 &&
+        data.priceCredits is number && data.priceCredits >= 0 && data.priceCredits <= 10000 &&
+        data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 120 &&
+        (!('creatorId' in data) || isValidId(data.creatorId)) &&
+        (!('downloadsCount' in data) || (data.downloadsCount is number && data.downloadsCount >= 0)) &&
+        (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5)) &&
+        (!('promptSeed' in data) || (data.promptSeed is string && data.promptSeed.size() <= 2000)) &&
+        data.isPublished is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll(['userId', 'userEmail', 'subject', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'userEmail', 'subject', 'message', 'status', 'adminNotes', 'createdAt', 'updatedAt']) &&
+        isValidId(data.userId) &&
+        data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 254 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 160 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 3000 &&
+        data.status in ['open', 'in_progress', 'resolved'] &&
+        (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 2000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(adminId);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) &&
+        isVerified() &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().role == 'user' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isVerified() &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'companyName', 'photoUrl', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(projectId) &&
+        isVerified() &&
+        isValidProject(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(projectId) &&
+        isVerified() &&
+        isValidProject(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().userId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'status', 'actualDurationSeconds', 'jobId', 'aspectRatio', 'style',
+              'thumbnailUrl', 'outputUrl', 'summary', 'payload', 'creditCost',
+              'isFavorite', 'isArchived', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(projectId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /brandKits/{kitId} {
+      allow get: if isValidId(kitId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(kitId) &&
+        isVerified() &&
+        isValidBrandKit(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(kitId) &&
+        isVerified() &&
+        isValidBrandKit(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().userId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'businessName', 'tagline', 'description', 'primaryColor', 'secondaryColor',
+              'accentColor', 'fontDisplay', 'fontBody', 'logoUrl', 'website', 'contactEmail',
+              'socialHandle', 'guidelines', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(kitId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /templates/{templateId} {
+      allow get: if isValidId(templateId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(templateId) &&
+        isAdmin() &&
+        isValidTemplate(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(templateId) &&
+        isAdmin() &&
+        isValidTemplate(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(templateId) && isAdmin();
+    }
+
+    match /supportTickets/{ticketId} {
+      allow get: if isValidId(ticketId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(ticketId) &&
+        isVerified() &&
+        isValidSupportTicket(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().userEmail == request.auth.token.email &&
+        incoming().status == 'open' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(ticketId) &&
+        isAdmin() &&
+        isValidSupportTicket(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(ticketId) && isAdmin();
+    }
+  }
+}

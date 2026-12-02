@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="28" fill="#040C1E"/>
+  <defs>
+    <linearGradient id="avPlay" x1="28" y1="24" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E90FF"/>
+      <stop offset="55%" stop-color="#0B2D6B"/>
+      <stop offset="100%" stop-color="#8A2BE2"/>
+    </linearGradient>
+    <linearGradient id="avGold" x1="12" y1="84" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4B400"/>
+      <stop offset="100%" stop-color="#FFD44D"/>
+    </linearGradient>
+  </defs>
+  <path d="M36 28C36 23.6 40.8 20.9 44.6 23.1L95.4 53.1C99.1 55.3 99.1 60.7 95.4 62.9L44.6 92.9C40.8 95.1 36 92.4 36 88V28Z" fill="url(#avPlay)"/>
+  <rect x="46" y="62" width="6" height="16" rx="2" fill="#F4B400"/>
+  <rect x="55" y="54" width="6" height="24" rx="2" fill="#FFFFFF"/>
+  <rect x="64" y="46" width="6" height="32" rx="2" fill="#F4B400"/>
+  <path d="M16 74C22 98 60 110 108 76" stroke="url(#avGold)" stroke-width="7" stroke-linecap="round"/>
+  <rect x="92" y="20" width="9" height="9" rx="2" fill="#1E90FF"/>
+  <rect x="104" y="26" width="7" height="7" rx="1.5" fill="#F4B400"/>
+</svg>

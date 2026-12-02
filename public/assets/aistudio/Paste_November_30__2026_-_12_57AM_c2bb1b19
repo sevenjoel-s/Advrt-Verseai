@@ -1,0 +1,1256 @@
+# MASTER PROJECT PROMPT — ADVRT VERSE AI
+## Build a Real, Full-Stack AI Advertising Video and Image Creation Platform
+
+### 1. PROJECT OVERVIEW
+
+**Project Name:** Advrt Verse AI
+
+**Tagline:** Create • Advertise • Grow
+
+**Website Type:** AI Advertising Video Generator, AI Image Creator, Promotional Poster and Banner Designer, AI Logo Maker, and Digital Marketing Studio.
+
+### Main vision
+
+Build a professional, commercial-grade AI advertising platform that allows individuals, businesses, entrepreneurs, agencies, online stores, and marketing professionals to create professional advertisements using artificial intelligence.
+
+Users should be able to transform a simple text prompt, product photo, business description, or marketing idea into complete advertising materials.
+
+The platform must support real AI-powered generation, editing, saving, downloading, and publishing workflows.
+
+**The most important feature is an AI video generator that creates advertising videos from 60 seconds to 180 seconds (1–3 minutes).**
+
+Do not build only a static landing page or a frontend demonstration. Build a real full-stack application with database persistence, authentication, real AI provider integrations, file storage, billing, and administration.
+
+---
+
+# 2. BRAND IDENTITY
+
+Use the following brand colors consistently.
+
+- Deep Blue: #0B2D6B
+- Gold: #F4B400
+- Sky Blue: #1E90FF
+- Purple: #8A2BE2
+- White: #FFFFFF
+
+### Design system
+
+- Deep navy and dark blue backgrounds.
+- Gold gradient primary buttons.
+- Blue and purple AI glow.
+- Dark glassmorphism cards.
+- Large advertising video and image previews.
+- Modern luxury sans-serif typography.
+- Smooth transitions and interactive animations.
+- Rounded cards and elegant borders.
+- Premium video editing interface.
+- Clean responsive layouts.
+
+Use a recognizable Advrt Verse AI logo featuring a play button, upward growth bars, and a gold orbit.
+
+Use the logo consistently across the website, dashboard, app icon, loading screen, and exported brand materials.
+
+---
+
+# 3. HOMEPAGE
+
+Create a premium homepage.
+
+### Hero headline
+
+# Create Stunning Ads with AI
+
+### Subtitle
+
+Turn your ideas into professional advertising videos, images, banners, posters, and logos in seconds.
+
+### Main buttons
+
+- Start Creating Now
+- Generate AI Video
+- Create Advertising Image
+- Explore Templates
+
+### Hero visual
+
+Show a realistic AI advertising studio with:
+
+- Cinematic advertising video preview.
+- Product advertisements.
+- Social media posters.
+- Business promotional banners.
+- AI image generation preview.
+- Video editing timeline.
+- Floating AI tools.
+- Modern glassmorphism interface.
+
+### Homepage sections
+
+1. Hero section.
+2. AI advertising tools.
+3. AI video generation showcase.
+4. AI image and poster generator.
+5. How it works.
+6. Advertising templates.
+7. Product advertising examples.
+8. Business marketing solutions.
+9. Supported social media formats.
+10. Pricing plans.
+11. Customer testimonials from verified users.
+12. Frequently asked questions.
+13. Final call to action.
+14. Professional footer.
+
+---
+
+# 4. MAIN APPLICATION NAVIGATION
+
+Create these main application sections:
+
+- Dashboard
+- AI Video Studio
+- AI Image Studio
+- Poster Designer
+- Banner Designer
+- Logo Maker
+- Product Advertisement
+- Social Media Ads
+- AI Voiceover Studio
+- Music and Sound Studio
+- AI Script Writer
+- AI Marketing Assistant
+- Templates Marketplace
+- My Projects
+- Brand Kit
+- Downloads
+- Subscription and Credits
+- Settings
+- Help Center
+
+Create separate public, authenticated, and administrative navigation.
+
+---
+
+# 5. AI VIDEO AD GENERATOR — MAIN FEATURE
+
+Build a professional AI advertising video generator.
+
+### Required video duration
+
+Support the following exact duration options:
+
+- 60 seconds — 1 minute.
+- 90 seconds — 1 minute 30 seconds.
+- 120 seconds — 2 minutes.
+- 150 seconds — 2 minutes 30 seconds.
+- 180 seconds — 3 minutes.
+
+Allow custom duration within the supported 60–180-second range.
+
+The duration displayed to users must be the intended final video duration. Do not silently return a 5-second or 10-second clip as a completed 60–180-second advertisement.
+
+### Video creation methods
+
+Support:
+
+1. Text-to-video.
+2. Image-to-video.
+3. Product-photo-to-advertisement.
+4. Script-to-video.
+5. Business-description-to-video.
+6. Existing-video-to-edited-advertisement.
+7. Template-based video creation.
+8. Multi-scene AI advertising production.
+
+### User input form
+
+Users should be able to enter:
+
+- Advertising title.
+- Business name.
+- Product or service name.
+- Product description.
+- Advertising objective.
+- Target audience.
+- Target country or market.
+- Language.
+- Video duration.
+- Advertising style.
+- Video format.
+- Visual references.
+- Product images.
+- Brand logo.
+- Brand colors.
+- Main marketing message.
+- Call-to-action.
+- Website or contact details.
+
+### Advertising styles
+
+Support:
+
+- Cinematic commercial.
+- Luxury product advertisement.
+- Modern business advertisement.
+- Social media advertisement.
+- Professional corporate advertisement.
+- Fashion advertisement.
+- Technology advertisement.
+- Food and restaurant advertisement.
+- Real estate advertisement.
+- Travel advertisement.
+- Beauty advertisement.
+- Fitness advertisement.
+- Automotive advertisement.
+- E-commerce advertisement.
+- Animated advertisement.
+- 3D product advertisement.
+- Documentary-style commercial.
+- UGC-style promotional content.
+
+### Automatic AI video production
+
+The AI should:
+
+1. Understand the user's advertising idea.
+2. Identify the product and target audience.
+3. Write a professional advertising script.
+4. Create a storyboard.
+5. Divide the advertisement into scenes.
+6. Generate or select visual assets.
+7. Generate scene videos.
+8. Maintain visual consistency.
+9. Generate voiceover narration.
+10. Add background music.
+11. Add sound effects.
+12. Add subtitles and captions.
+13. Add transitions.
+14. Add brand logo and product information.
+15. Assemble all scenes into the requested final duration.
+16. Render the final video.
+17. Save the completed project.
+18. Allow preview, editing, and downloading.
+
+### Example 60-second advertisement structure
+
+- Opening hook.
+- Product introduction.
+- Main benefits.
+- Product demonstration.
+- Customer value proposition.
+- Call to action.
+
+### Example 180-second advertisement structure
+
+- Opening cinematic introduction.
+- Business or brand introduction.
+- Problem or customer need.
+- Product introduction.
+- Product demonstration.
+- Main features and benefits.
+- Lifestyle or use-case scenes.
+- Customer testimonial section, using genuine supplied testimonials only.
+- Special offer or promotion.
+- Brand presentation.
+- Final call to action.
+
+Allow the AI to customize the scene structure according to the user's brief.
+
+### Important video generation architecture
+
+A single AI video generation request may not produce a complete three-minute video.
+
+Implement a real multi-scene production pipeline:
+
+- Generate a complete script.
+- Create a scene-by-scene storyboard.
+- Generate individual video clips using a connected provider.
+- Generate consistent visual references.
+- Assemble clips using a real video rendering service.
+- Add voiceover, captions, transitions, music, and sound effects.
+- Render the final requested duration.
+
+Use FFmpeg or an equivalent rendering engine for video assembly where appropriate.
+
+If the video provider has clip-duration limitations, generate multiple clips and combine them into the requested final video.
+
+Use asynchronous background jobs with progress tracking.
+
+Display:
+- Queued.
+- Preparing script.
+- Creating storyboard.
+- Generating scenes.
+- Producing voiceover.
+- Editing video.
+- Rendering.
+- Completed.
+- Failed.
+
+Allow retry, resume where technically possible, cancel, and duplicate operations.
+
+Never claim that a video is complete before the final rendering job succeeds.
+
+---
+
+# 6. AI IMAGE GENERATOR
+
+Build a real AI advertising image generator.
+
+Generate:
+
+- Product advertisements.
+- Business promotional images.
+- Social media graphics.
+- Fashion advertisements.
+- Restaurant advertisements.
+- Real estate advertisements.
+- Technology advertisements.
+- Beauty advertisements.
+- Fitness advertisements.
+- Travel advertisements.
+- Event advertisements.
+- E-commerce advertisements.
+- Lifestyle marketing images.
+
+### Image generation controls
+
+- Prompt.
+- Image reference.
+- Style.
+- Subject.
+- Background.
+- Lighting.
+- Composition.
+- Brand colors.
+- Image dimensions.
+- Aspect ratio.
+- Resolution.
+- Number of variations.
+
+Support common aspect ratios:
+
+- 1:1.
+- 4:5.
+- 3:4.
+- 16:9.
+- 9:16.
+- 3:2.
+- 2:3.
+
+Allow users to generate variations, edit images, save projects, and download files.
+
+---
+
+# 7. AI POSTER DESIGNER
+
+Build a professional poster creation studio.
+
+Create:
+
+- Promotional posters.
+- Business posters.
+- Product posters.
+- Sale posters.
+- Event posters.
+- Restaurant posters.
+- Music posters.
+- Fashion posters.
+- Real estate posters.
+- Educational posters.
+- Corporate posters.
+- Holiday posters.
+- Advertising campaign posters.
+
+### Editing tools
+
+- Text editor.
+- Font selection.
+- Font size.
+- Color selection.
+- Image positioning.
+- Background replacement.
+- Logo placement.
+- Shapes and icons.
+- Layers.
+- Alignment.
+- Spacing.
+- Background effects.
+- Templates.
+- Undo and redo.
+- Download.
+
+Support print and digital poster dimensions.
+
+---
+
+# 8. AI BANNER DESIGNER
+
+Create a banner design tool for:
+
+- Website banners.
+- YouTube banners.
+- Facebook covers.
+- Online store banners.
+- Promotional banners.
+- Product banners.
+- Event banners.
+- Business banners.
+- Advertising campaign banners.
+
+Allow users to edit all text, images, colors, layouts, and brand elements.
+
+---
+
+# 9. AI LOGO MAKER
+
+Create a professional AI logo generator.
+
+Allow users to enter:
+
+- Business name.
+- Business category.
+- Brand description.
+- Preferred style.
+- Brand colors.
+- Symbol preferences.
+- Typography preferences.
+
+Generate multiple logo concepts.
+
+Support:
+
+- Minimalist logos.
+- Luxury logos.
+- Modern technology logos.
+- Corporate logos.
+- Fashion logos.
+- Creative logos.
+- Abstract logos.
+- Icon-based logos.
+- Wordmark logos.
+- Combination logos.
+
+Provide logo editing, transparent backgrounds, vector export where supported, and brand kit integration.
+
+Clearly explain that generated logo concepts should be checked for trademark conflicts before commercial use.
+
+---
+
+# 10. AI PRODUCT ADVERTISEMENT GENERATOR
+
+Allow users to upload product photos and create professional advertisements.
+
+Features:
+
+- Product photo upload.
+- Automatic product description.
+- Background removal.
+- Background generation.
+- Product scene generation.
+- Product benefits.
+- Advertising headline.
+- Promotional copy.
+- Product photography.
+- Product showcase video.
+- Social media product advertisement.
+- Promotional poster.
+
+Support product categories:
+
+- Electronics.
+- Fashion.
+- Beauty.
+- Food.
+- Furniture.
+- Automotive.
+- Home appliances.
+- Sports equipment.
+- Accessories.
+- Health and wellness.
+- Digital products.
+- Other products.
+
+Preserve product appearance and branding as accurately as the connected AI technology allows.
+
+---
+
+# 11. AI SOCIAL MEDIA AD GENERATOR
+
+Create platform-specific advertising content for:
+
+- TikTok.
+- Instagram.
+- Facebook.
+- YouTube.
+- YouTube Shorts.
+- Pinterest.
+- LinkedIn.
+- Snapchat.
+- X.
+
+Generate:
+
+- Short videos.
+- Promotional images.
+- Stories.
+- Reels.
+- Shorts.
+- Carousels.
+- Sponsored posts.
+- Captions.
+- Hashtags.
+- Headlines.
+- Calls to action.
+
+Automatically adapt the layout and aspect ratio to the selected platform.
+
+Do not claim direct publishing unless the user connects an authorized platform account and the required publishing API permissions are configured.
+
+---
+
+# 12. AI SCRIPT WRITER
+
+Create an AI advertising script generator.
+
+Generate:
+
+- 15-second scripts.
+- 30-second scripts.
+- 60-second scripts.
+- 90-second scripts.
+- 120-second scripts.
+- 150-second scripts.
+- 180-second scripts.
+
+Support:
+
+- Commercial scripts.
+- Product demonstration scripts.
+- Brand introduction scripts.
+- Social media scripts.
+- Storytelling advertisements.
+- Promotional announcements.
+- Corporate advertisements.
+- Educational marketing scripts.
+
+Include scene descriptions, narration, on-screen text, and calls to action.
+
+Allow editing before video generation.
+
+---
+
+# 13. AI VOICEOVER STUDIO
+
+Generate voiceovers for advertisements.
+
+Features:
+
+- Text-to-speech.
+- Multiple supported languages.
+- Voice selection.
+- Speaking style.
+- Voice speed.
+- Voice tone.
+- Pronunciation controls.
+- Audio preview.
+- Downloadable audio.
+- Voiceover synchronization.
+
+Support voice styles such as:
+
+- Professional.
+- Friendly.
+- Energetic.
+- Luxury.
+- Corporate.
+- Storytelling.
+- Exciting.
+
+Use licensed voices and require appropriate authorization for voice cloning.
+
+---
+
+# 14. MUSIC AND SOUND EFFECT STUDIO
+
+Provide:
+
+- Background music generation where supported.
+- Licensed music library.
+- Sound effects.
+- Intro sounds.
+- Outro sounds.
+- Audio editing.
+- Volume controls.
+- Fade-in and fade-out.
+- Audio synchronization.
+
+Only use music and sounds with appropriate commercial usage rights.
+
+---
+
+# 15. VIDEO EDITOR
+
+Build a practical browser-based video editing workspace.
+
+Include:
+
+- Multi-track timeline.
+- Video clips.
+- Image layers.
+- Text layers.
+- Audio tracks.
+- Captions.
+- Transitions.
+- Scene ordering.
+- Clip trimming.
+- Clip splitting.
+- Clip replacement.
+- Volume controls.
+- Preview.
+- Undo and redo.
+- Export settings.
+
+Allow users to adjust scene duration and rearrange scenes.
+
+The editor must save project state and support reopening existing projects.
+
+---
+
+# 16. BRAND KIT
+
+Create a brand management studio.
+
+Users can save:
+
+- Business name.
+- Logo.
+- Brand colors.
+- Brand fonts.
+- Product images.
+- Brand description.
+- Website.
+- Contact information.
+- Social links.
+- Advertising guidelines.
+
+Allow users to apply their saved brand identity automatically to new videos, posters, banners, and images.
+
+---
+
+# 17. AI MARKETING ASSISTANT
+
+Build an AI marketing assistant.
+
+Users can request:
+
+- Advertising strategies.
+- Marketing campaign ideas.
+- Product descriptions.
+- Social media captions.
+- Advertising headlines.
+- Promotional offers.
+- Email campaigns.
+- Marketing calendars.
+- Target audience suggestions.
+- Brand messaging.
+
+Provide editable outputs and save marketing campaigns in the user's workspace.
+
+---
+
+# 18. ADVERTISING TEMPLATES MARKETPLACE
+
+Build a marketplace for:
+
+- Video ad templates.
+- Promotional posters.
+- Social media templates.
+- Business banners.
+- Product advertisements.
+- Logo templates.
+- Marketing campaign kits.
+
+Features:
+
+- Search.
+- Categories.
+- Filters.
+- Preview.
+- Favorites.
+- Ratings.
+- Creator profiles.
+- Purchases.
+- Downloads.
+- Seller dashboard.
+- Content licensing.
+
+---
+
+# 19. USER DASHBOARD
+
+Create a complete user dashboard.
+
+Display:
+
+- Welcome message.
+- Recent projects.
+- Total generated videos.
+- Total generated images.
+- Available AI credits.
+- Subscription plan.
+- Recent activity.
+- Generation status.
+- Quick-create buttons.
+
+Workspace sections:
+
+- My Videos.
+- My Images.
+- My Posters.
+- My Banners.
+- My Logos.
+- My Product Ads.
+- My Social Media Ads.
+- My Scripts.
+- My Voiceovers.
+- My Brand Kits.
+- My Campaigns.
+- My Templates.
+- Downloads.
+- Favorites.
+- Billing.
+- Account Settings.
+
+Allow users to search, sort, filter, rename, duplicate, archive, delete, and download their projects.
+
+---
+
+# 20. AUTHENTICATION
+
+Implement:
+
+- Email and password.
+- Google login.
+- Apple login.
+- Microsoft login.
+- Email verification.
+- Password recovery.
+- Secure sessions.
+- Two-factor authentication.
+- Account deletion.
+
+Only enable external authentication providers after their credentials and callback settings are configured.
+
+---
+
+# 21. SUBSCRIPTION AND AI CREDIT SYSTEM
+
+Create these plans:
+
+### Free
+- Limited AI credits.
+- Basic image generation.
+- Limited video generation access.
+- Watermarked exports where applicable.
+- Limited storage.
+
+### Starter
+- Increased credits.
+- More image generations.
+- Video generation access.
+- Standard export quality.
+- More saved projects.
+
+### Creator
+- Higher generation limits.
+- 60–180-second video workflows subject to provider limits and available credits.
+- Advanced image generation.
+- More editing features.
+- High-resolution exports.
+
+### Professional
+- Advanced video and image generation.
+- Larger credit allowance.
+- Premium templates.
+- Brand kit.
+- Priority generation where supported.
+- Commercial usage features according to provider licensing.
+
+### Agency
+- Team accounts.
+- Multiple brand kits.
+- Shared projects.
+- Higher usage limits.
+- Team management.
+- API access where supported.
+
+### Billing features
+
+- Monthly subscriptions.
+- Annual subscriptions.
+- AI credit purchases.
+- Subscription upgrades.
+- Subscription downgrades.
+- Cancellation.
+- Invoices.
+- Payment history.
+- Refund workflows.
+- Usage limits.
+- Failed payment handling.
+- Verified payment webhooks.
+
+Use a payment provider that supports the target business and user's country. Make payment integrations configurable rather than assuming every provider is available in every region.
+
+---
+
+# 22. AI CREDIT MANAGEMENT
+
+Create a transparent credit system.
+
+Each AI operation should have a defined credit cost.
+
+Costs may depend on:
+
+- Video duration.
+- Number of scenes.
+- Video resolution.
+- Image resolution.
+- Number of image variations.
+- Voiceover duration.
+- Rendering requirements.
+
+Before a user starts an expensive operation, display the estimated credit cost.
+
+Record:
+
+- User.
+- Operation.
+- Project.
+- Provider.
+- Estimated credits.
+- Actual credits.
+- Job status.
+- Timestamp.
+- Refund or adjustment details.
+
+Do not charge users for failed jobs unless the billing policy clearly and fairly defines otherwise.
+
+All credit calculations must happen on the backend.
+
+---
+
+# 23. ADMIN DASHBOARD
+
+Build a separate secure administration area.
+
+Features:
+
+- User management.
+- User account status.
+- Subscription management.
+- Credit management.
+- Payment records.
+- Refund management.
+- AI provider settings.
+- API configuration status.
+- Generation job monitoring.
+- Failed job management.
+- Template management.
+- Marketplace management.
+- Content moderation.
+- Support tickets.
+- Revenue analytics.
+- AI usage analytics.
+- Storage monitoring.
+- System health.
+- Audit logs.
+- Feature flags.
+
+Use server-side role-based permissions.
+
+Never expose administrator credentials or provider API keys in frontend code.
+
+---
+
+# 24. DATABASE ARCHITECTURE
+
+Use PostgreSQL and Prisma ORM.
+
+Create database models for:
+
+- Users.
+- Profiles.
+- Authentication accounts.
+- Sessions.
+- Projects.
+- Video projects.
+- Video scenes.
+- Video timelines.
+- Video renders.
+- Images.
+- Posters.
+- Banners.
+- Logos.
+- Product advertisements.
+- Scripts.
+- Voiceovers.
+- Audio assets.
+- Brand kits.
+- Campaigns.
+- Templates.
+- Marketplace items.
+- Purchases.
+- Subscriptions.
+- Payment transactions.
+- Invoices.
+- Credit balances.
+- Credit transactions.
+- AI providers.
+- AI generation jobs.
+- Notifications.
+- Support tickets.
+- Teams.
+- Team members.
+- Permissions.
+- Audit logs.
+
+Use proper relationships, indexes, constraints, migrations, and transactions.
+
+Store large videos, images, and audio files in cloud object storage. Store their secure file references and metadata in PostgreSQL.
+
+---
+
+# 25. BACKEND AND API
+
+Recommended architecture:
+
+Frontend:
+- Next.js.
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Framer Motion.
+
+Backend:
+- Node.js.
+- NestJS or structured Next.js server APIs.
+- Python FastAPI for specialized AI services where useful.
+
+Database:
+- PostgreSQL.
+- Prisma ORM.
+- Redis.
+
+Background processing:
+- BullMQ or equivalent job queue.
+- FFmpeg video rendering workers.
+
+Storage:
+- AWS S3, Google Cloud Storage, or compatible object storage.
+
+Create APIs for:
+
+- Authentication.
+- User profiles.
+- Projects.
+- Video generation.
+- Image generation.
+- Poster generation.
+- Banner generation.
+- Logo generation.
+- Script generation.
+- Voiceover generation.
+- Video editing.
+- Uploads.
+- Downloads.
+- Credits.
+- Payments.
+- Subscriptions.
+- Templates.
+- Marketplace.
+- Administration.
+
+Validate every request on the server.
+
+---
+
+# 26. AI PROVIDER INTEGRATIONS
+
+Build a provider-independent AI integration layer.
+
+Support configurable providers for:
+
+- Language models.
+- Image generation.
+- Image editing.
+- Video generation.
+- Text-to-speech.
+- Music generation.
+- Speech processing.
+
+Potential integrations include Google AI services, OpenAI-compatible services, and specialized image and video generation APIs, subject to their current capabilities, pricing, licensing, and terms.
+
+Do not hardcode the application to one AI provider.
+
+Provide an admin interface to configure provider credentials securely on the backend.
+
+### Important
+
+The AI provider must actually support the requested operation.
+
+If a provider only creates short video clips, use a multi-scene production pipeline to assemble the longer advertisement.
+
+Never present an unsupported feature as fully operational.
+
+---
+
+# 27. FILE STORAGE AND EXPORTS
+
+Support:
+
+Images:
+- PNG.
+- JPG.
+- WEBP.
+
+Videos:
+- MP4.
+- WebM where supported.
+
+Audio:
+- MP3.
+- WAV.
+
+Documents:
+- PDF.
+- ZIP project packages.
+
+Include:
+
+- Secure uploads.
+- File validation.
+- Storage limits.
+- Signed downloads.
+- File previews.
+- Thumbnails.
+- File deletion.
+- Export history.
+
+Support high-quality video export options according to actual rendering capability:
+
+- 720p.
+- 1080p.
+- 4K where supported.
+
+---
+
+# 28. RESPONSIVE DESIGN
+
+The entire platform must work on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Android.
+- iPhone.
+
+Create mobile-friendly:
+
+- Navigation.
+- Dashboard.
+- Video generation forms.
+- Image editor.
+- Project management.
+- Preview screens.
+- Billing screens.
+
+Use touch-friendly controls and prevent horizontal overflow.
+
+Optimize large media previews for mobile devices.
+
+---
+
+# 29. SECURITY AND PRIVACY
+
+Implement:
+
+- HTTPS.
+- Secure authentication.
+- Password hashing.
+- Session security.
+- Role-based access control.
+- Server-side authorization.
+- API rate limiting.
+- Request validation.
+- Secure API key management.
+- Payment webhook verification.
+- Private file storage.
+- Database backups.
+- Audit logging.
+- Account deletion.
+- User data export.
+- Abuse prevention.
+- Content moderation.
+
+Protect uploaded images, videos, logos, business data, and private campaigns.
+
+Provide clear user permissions and commercial usage information for generated assets.
+
+---
+
+# 30. TESTING AND QUALITY ASSURANCE
+
+Test the entire application.
+
+### Important user journeys
+
+1. User registers.
+2. User signs in.
+3. User creates a project.
+4. User enters an advertising prompt.
+5. User uploads a product photo.
+6. User selects a 60-second video.
+7. AI creates a script and storyboard.
+8. AI generates scenes.
+9. The rendering system assembles the video.
+10. User previews the finished video.
+11. User edits and saves the project.
+12. User downloads the final MP4.
+13. User creates a promotional poster.
+14. User saves a brand kit.
+15. User purchases a subscription.
+16. The credit balance updates correctly.
+
+Also test:
+
+- 90-second video creation.
+- 120-second video creation.
+- 150-second video creation.
+- 180-second video creation.
+- Insufficient credits.
+- Failed generation.
+- Provider downtime.
+- Invalid uploads.
+- Interrupted rendering.
+- Duplicate payment webhooks.
+- Expired sessions.
+- Mobile layouts.
+
+---
+
+# 31. DEPLOYMENT
+
+Prepare the platform for real deployment.
+
+Include:
+
+- Environment variables.
+- `.env.example`.
+- Database migrations.
+- Seed data.
+- Docker configuration.
+- Production build.
+- Hosting instructions.
+- Domain configuration.
+- HTTPS.
+- Storage configuration.
+- Background workers.
+- CI/CD.
+- Monitoring.
+- Backup procedures.
+
+Do not put secret API keys in source code or browser JavaScript.
+
+---
+
+# 32. GOOGLE AI STUDIO BUILD INSTRUCTIONS
+
+Build this project in phases.
+
+### PHASE 1 — Foundation
+- Brand design.
+- Logo integration.
+- Homepage.
+- Navigation.
+- Authentication.
+- Database.
+- Backend foundation.
+- Responsive layouts.
+
+### PHASE 2 — Core AI Studio
+- AI video generator.
+- AI image generator.
+- Poster designer.
+- Banner designer.
+- Logo maker.
+- Script writer.
+- Project dashboard.
+
+### PHASE 3 — Video Production
+- Storyboard generation.
+- Multi-scene video generation.
+- Scene editor.
+- Timeline.
+- Voiceovers.
+- Music.
+- Captions.
+- FFmpeg rendering.
+- 60–180-second final video exports.
+
+### PHASE 4 — Business Features
+- Brand kits.
+- Templates marketplace.
+- Social media ads.
+- Marketing assistant.
+- Subscriptions.
+- AI credits.
+- Payments.
+
+### PHASE 5 — Administration
+- Admin dashboard.
+- User management.
+- Provider management.
+- Analytics.
+- Monitoring.
+- Security.
+- Support.
+
+### PHASE 6 — Testing and Launch
+- End-to-end testing.
+- Responsive testing.
+- Database verification.
+- API testing.
+- Payment verification.
+- Production deployment.
+
+After each phase, inspect the existing code, preserve working features, fix errors, run tests, and verify the complete workflow before proceeding.
+
+Do not overwrite working features with placeholder implementations.
+
+If an external provider is not configured, display a clear setup requirement rather than producing fake results.
+
+---
+
+# 33. FINAL PRODUCT GOAL
+
+Create Advrt Verse AI as a professional, international AI advertising platform.
+
+Users should be able to transform one idea into:
+
+- 60–180-second advertising videos.
+- Cinematic commercials.
+- Product promotional videos.
+- Social media advertisements.
+- Promotional posters.
+- Website banners.
+- Business logos.
+- Marketing images.
+- Product mockups.
+- Advertising scripts.
+- Voiceovers.
+- Complete marketing campaigns.
+
+The platform must provide a real workflow from idea to generation, editing, rendering, saving, and downloading.
+
+**FINAL REQUIREMENT: Build a real working commercial application, not just a beautiful website mockup. Prioritize reliable video production, image generation, project storage, user accounts, payment processing, and a professional editing experience.**
