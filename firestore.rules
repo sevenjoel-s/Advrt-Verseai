@@ -222,7 +222,7 @@ service cloud.firestore {
     }
 
     match /projects/{projectId} {
-      allow get: if isValidId(projectId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(projectId) && isSignedIn() && (resource == null || existing().userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isValidId(projectId) &&
         isVerified() &&
@@ -249,7 +249,7 @@ service cloud.firestore {
     }
 
     match /brandKits/{kitId} {
-      allow get: if isValidId(kitId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(kitId) && isSignedIn() && (resource == null || existing().userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isValidId(kitId) &&
         isVerified() &&
@@ -276,7 +276,7 @@ service cloud.firestore {
     }
 
     match /templates/{templateId} {
-      allow get: if isValidId(templateId) && (existing().isPublished == true || isAdmin());
+      allow get: if isValidId(templateId) && (resource == null || existing().isPublished == true || isAdmin());
       allow list: if resource.data.isPublished == true || isAdmin();
       allow create: if isValidId(templateId) &&
         isAdmin() &&
@@ -292,7 +292,7 @@ service cloud.firestore {
     }
 
     match /supportTickets/{ticketId} {
-      allow get: if isValidId(ticketId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(ticketId) && isSignedIn() && (resource == null || existing().userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isValidId(ticketId) &&
         isVerified() &&

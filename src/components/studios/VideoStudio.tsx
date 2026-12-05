@@ -298,20 +298,23 @@ export function VideoStudio({
       setJobs((prev) => [res.job, ...prev]);
       setEditorMode(false);
       await refreshBilling();
-      await saveProjectDoc({
-        id: `proj_${res.job.jobId}`,
-        userId: user.uid,
-        title: res.job.title,
-        type: 'video',
-        status: 'queued',
-        targetDurationSeconds: res.job.targetDurationSeconds,
-        jobId: res.job.jobId,
-        aspectRatio: res.job.aspectRatio,
-        style: res.job.style,
-        creditCost: res.job.estimatedCredits,
-        isFavorite: false,
-        isArchived: false,
-      });
+      await saveProjectDoc(
+        {
+          id: `proj_${res.job.jobId}`,
+          userId: user.uid,
+          title: res.job.title,
+          type: 'video',
+          status: 'queued',
+          targetDurationSeconds: res.job.targetDurationSeconds,
+          jobId: res.job.jobId,
+          aspectRatio: res.job.aspectRatio,
+          style: res.job.style,
+          creditCost: res.job.estimatedCredits,
+          isFavorite: false,
+          isArchived: false,
+        },
+        'create'
+      );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to start video job.');
     } finally {

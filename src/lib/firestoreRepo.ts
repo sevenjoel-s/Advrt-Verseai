@@ -4,6 +4,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -14,6 +15,27 @@ import {
   Unsubscribe,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase.ts';
+
+function toMillis(val: unknown): number {
+  if (!val) return 0;
+  if (typeof val === 'number') return val;
+  if (typeof val === 'string') return Date.parse(val) || 0;
+  if (typeof val === 'object' && val !== null) {
+    const maybe = val as { toMillis?: () => number; seconds?: number };
+    if (typeof maybe.toMillis === 'function') return maybe.toMillis();
+    if (typeof maybe.seconds === 'number') return maybe.seconds * 1000;
+  }
+  return 0;
+}
+
+function sanitizeUrlField(url?: string): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (!trimmed || (trimmed.startsWith('data:') && trimmed.length > 2000)) {
+    return undefined;
+  }
+  return trimmed.slice(0, 2000);
+}
 
 export type ProjectType =
   | 'video'
@@ -175,12 +197,14 @@ export function subscribeUserProjects(
   const q = query(
     collection(db, 'projects'),
     where('userId', '==', uid),
-    orderBy('updatedAt', 'desc')
+    limit(100)
   );
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ProjectDoc, 'id'>) }));
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...(d.data() as Omit<ProjectDoc, 'id'>) }))
+        .sort((a, b) => toMillis(b.updatedAt) - toMillis(a.updatedAt));
       onData(list);
     },
     (err) => handleFirestoreError(err, OperationType.LIST, 'projects')
@@ -188,16 +212,22 @@ export function subscribeUserProjects(
 }
 
 export async function saveProjectDoc(
-  input: Omit<ProjectDoc, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+  input: Omit<ProjectDoc, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
+  mode: 'upsert' | 'create' = 'upsert'
 ): Promise<string> {
   const id = input.id || makeDocId('proj');
   const path = `projects/${id}`;
+  const safeTitle = (input.title || 'Untitled Project').trim().slice(0, 160) || 'Untitled Project';
+  const safeThumb = sanitizeUrlField(input.thumbnailUrl);
+  const safeOutput = sanitizeUrlField(input.outputUrl);
+  const safeSummary = input.summary ? input.summary.trim().slice(0, 2000) : undefined;
+
   try {
     const ref = doc(db, 'projects', id);
-    const snap = input.id ? await getDoc(ref) : null;
+    const snap = mode === 'create' || !input.id ? null : await getDoc(ref);
     if (snap && snap.exists()) {
       await updateDoc(ref, {
-        title: input.title.slice(0, 160),
+        title: safeTitle,
         status: input.status,
         ...(typeof input.actualDurationSeconds === 'number'
           ? { actualDurationSeconds: input.actualDurationSeconds }
@@ -205,9 +235,9 @@ export async function saveProjectDoc(
         ...(input.jobId ? { jobId: input.jobId.slice(0, 128) } : {}),
         ...(input.aspectRatio ? { aspectRatio: input.aspectRatio.slice(0, 20) } : {}),
         ...(input.style ? { style: input.style.slice(0, 80) } : {}),
-        ...(input.thumbnailUrl ? { thumbnailUrl: input.thumbnailUrl.slice(0, 2000) } : {}),
-        ...(input.outputUrl ? { outputUrl: input.outputUrl.slice(0, 2000) } : {}),
-        ...(input.summary ? { summary: input.summary.slice(0, 2000) } : {}),
+        ...(safeThumb ? { thumbnailUrl: safeThumb } : {}),
+        ...(safeOutput ? { outputUrl: safeOutput } : {}),
+        ...(safeSummary ? { summary: safeSummary } : {}),
         ...(input.payload ? { payload: input.payload } : {}),
         ...(typeof input.creditCost === 'number' ? { creditCost: input.creditCost } : {}),
         isFavorite: Boolean(input.isFavorite),
@@ -217,7 +247,7 @@ export async function saveProjectDoc(
     } else {
       const docData: Record<string, unknown> = {
         userId: input.userId,
-        title: input.title.slice(0, 160),
+        title: safeTitle,
         type: input.type,
         status: input.status,
         isFavorite: Boolean(input.isFavorite),
@@ -234,9 +264,9 @@ export async function saveProjectDoc(
       if (input.jobId) docData.jobId = input.jobId.slice(0, 128);
       if (input.aspectRatio) docData.aspectRatio = input.aspectRatio.slice(0, 20);
       if (input.style) docData.style = input.style.slice(0, 80);
-      if (input.thumbnailUrl) docData.thumbnailUrl = input.thumbnailUrl.slice(0, 2000);
-      if (input.outputUrl) docData.outputUrl = input.outputUrl.slice(0, 2000);
-      if (input.summary) docData.summary = input.summary.slice(0, 2000);
+      if (safeThumb) docData.thumbnailUrl = safeThumb;
+      if (safeOutput) docData.outputUrl = safeOutput;
+      if (safeSummary) docData.summary = safeSummary;
       if (input.payload) docData.payload = input.payload;
       if (typeof input.creditCost === 'number') docData.creditCost = input.creditCost;
       await setDoc(ref, docData);
@@ -265,9 +295,26 @@ export async function patchProjectDoc(
   >
 ): Promise<void> {
   const path = `projects/${projectId}`;
+  const cleanPatch: Record<string, unknown> = { ...patch };
+  if (typeof patch.title === 'string') {
+    cleanPatch.title = patch.title.trim().slice(0, 160) || 'Untitled Project';
+  }
+  if (typeof patch.summary === 'string') {
+    cleanPatch.summary = patch.summary.trim().slice(0, 2000);
+  }
+  if (typeof patch.thumbnailUrl === 'string') {
+    const u = sanitizeUrlField(patch.thumbnailUrl);
+    if (u) cleanPatch.thumbnailUrl = u;
+    else delete cleanPatch.thumbnailUrl;
+  }
+  if (typeof patch.outputUrl === 'string') {
+    const u = sanitizeUrlField(patch.outputUrl);
+    if (u) cleanPatch.outputUrl = u;
+    else delete cleanPatch.outputUrl;
+  }
   try {
     await updateDoc(doc(db, 'projects', projectId), {
-      ...patch,
+      ...cleanPatch,
       updatedAt: serverTimestamp(),
     });
   } catch (err) {
@@ -291,12 +338,15 @@ export function subscribeUserBrandKits(
   const q = query(
     collection(db, 'brandKits'),
     where('userId', '==', uid),
-    orderBy('updatedAt', 'desc')
+    limit(100)
   );
   return onSnapshot(
     q,
     (snap) => {
-      onData(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<BrandKitDoc, 'id'>) })));
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...(d.data() as Omit<BrandKitDoc, 'id'>) }))
+        .sort((a, b) => toMillis(b.updatedAt) - toMillis(a.updatedAt));
+      onData(list);
     },
     (err) => handleFirestoreError(err, OperationType.LIST, 'brandKits')
   );
@@ -351,7 +401,7 @@ export async function deleteBrandKitDoc(kitId: string): Promise<void> {
 
 export async function fetchPublishedTemplates(): Promise<TemplateDoc[]> {
   try {
-    const q = query(collection(db, 'templates'), where('isPublished', '==', true));
+    const q = query(collection(db, 'templates'), where('isPublished', '==', true), limit(100));
     const snap = await getDocs(q);
     return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<TemplateDoc, 'id'>) }));
   } catch (err) {
@@ -365,7 +415,8 @@ export async function saveTemplateDocAdmin(
   const id = input.id || makeDocId('tmpl');
   try {
     const ref = doc(db, 'templates', id);
-    await setDoc(ref, {
+    const snap = input.id ? await getDoc(ref) : null;
+    const fields = {
       title: input.title.slice(0, 140),
       category: input.category.slice(0, 60),
       type: input.type,
@@ -379,9 +430,16 @@ export async function saveTemplateDocAdmin(
       rating: Number(input.rating || 5),
       promptSeed: (input.promptSeed || '').slice(0, 2000),
       isPublished: Boolean(input.isPublished),
-      createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (snap && snap.exists()) {
+      await updateDoc(ref, fields);
+    } else {
+      await setDoc(ref, {
+        ...fields,
+        createdAt: serverTimestamp(),
+      });
+    }
     return id;
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `templates/${id}`);
@@ -394,16 +452,19 @@ export function subscribeUserSupportTickets(
   onData: (tickets: SupportTicketDoc[]) => void
 ): Unsubscribe {
   const q = isAdmin
-    ? query(collection(db, 'supportTickets'), orderBy('createdAt', 'desc'))
+    ? query(collection(db, 'supportTickets'), orderBy('createdAt', 'desc'), limit(100))
     : query(
         collection(db, 'supportTickets'),
         where('userId', '==', uid),
-        orderBy('createdAt', 'desc')
+        limit(100)
       );
   return onSnapshot(
     q,
     (snap) => {
-      onData(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<SupportTicketDoc, 'id'>) })));
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...(d.data() as Omit<SupportTicketDoc, 'id'>) }))
+        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+      onData(list);
     },
     (err) => handleFirestoreError(err, OperationType.LIST, 'supportTickets')
   );
