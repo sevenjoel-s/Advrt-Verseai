@@ -16,6 +16,8 @@ import {
 import { AdvrtLogo } from './AdvrtLogo.tsx';
 import { CURATED_TEMPLATES, PRICING_TIERS, SOCIAL_PLATFORMS, VIDEO_DURATION_OPTIONS } from '../data/catalog.ts';
 import { useAuth } from '../context/AuthContext.tsx';
+import { AdSlotRenderer, AnnouncementStrip } from './AdSlotRenderer.tsx';
+import { PWAInstallButton } from './PwaControls.tsx';
 
 export type StudioDestination =
   | 'dashboard'
@@ -27,10 +29,12 @@ export type StudioDestination =
   | 'product'
   | 'social'
   | 'templates'
+  | 'advertiser'
   | 'billing';
 
 interface LandingPageProps {
   onEnterStudio: (dest: StudioDestination, seedPrompt?: string) => void;
+  onOpenDownloadCenter?: () => void;
 }
 
 const FAQS = [
@@ -56,21 +60,33 @@ const FAQS = [
   },
 ];
 
-export function LandingPage({ onEnterStudio }: LandingPageProps) {
-  const { user, signInWithGoogle, signingIn } = useAuth();
+export function LandingPage({ onEnterStudio, onOpenDownloadCenter }: LandingPageProps) {
+  const { user, account, signingIn, openAuthModal, openPaymentModal } = useAuth();
   const [annualBilling, setAnnualBilling] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [selectedDurationPreview, setSelectedDurationPreview] = useState(120);
 
   const handleAction = async (dest: StudioDestination, seedPrompt?: string) => {
     if (!user) {
-      await signInWithGoogle();
+      openAuthModal('login', () => onEnterStudio(dest, seedPrompt));
+      return;
+    }
+    const isCreateStudio = ['video', 'image', 'poster', 'banner', 'logo', 'product', 'social'].includes(dest);
+    if (isCreateStudio && account && account.creditsBalance <= 0) {
+      openPaymentModal({
+        reason: 'free_finished',
+        message: 'Your free plan credits are finished. Upgrade via PayPal to continue creating advertisements.',
+      });
+      return;
     }
     onEnterStudio(dest, seedPrompt);
   };
 
   return (
     <div className="min-h-screen bg-[#040C1E] text-white">
+      <AnnouncementStrip />
+      <AdSlotRenderer placementId="top_header_banner" className="max-w-7xl mx-auto px-6 pt-3" />
+
       {/* Top Bar Contract: 3 zones separated cleanly */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#040C1E]/90 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
@@ -91,12 +107,21 @@ export function LandingPage({ onEnterStudio }: LandingPageProps) {
             <a href="#pricing" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
               Pricing
             </a>
-            <a href="#faq" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
-              FAQ
-            </a>
+            {onOpenDownloadCenter && (
+              <button
+                type="button"
+                onClick={onOpenDownloadCenter}
+                className="hover:text-[#F4B400] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Download App
+              </button>
+            )}
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
+            <div className="hidden sm:block">
+              <PWAInstallButton onNavigateDownload={onOpenDownloadCenter} />
+            </div>
             <button
               type="button"
               onClick={() => handleAction('dashboard')}
@@ -246,6 +271,8 @@ export function LandingPage({ onEnterStudio }: LandingPageProps) {
             </div>
           </div>
         </section>
+
+        <AdSlotRenderer placementId="homepage_hero_banner" className="max-w-7xl mx-auto px-6 pt-8" />
 
         {/* 2. AI Advertising Tools */}
         <section id="tools" className="max-w-7xl mx-auto px-6 py-20 space-y-12">
@@ -639,17 +666,49 @@ export function LandingPage({ onEnterStudio }: LandingPageProps) {
                       </ul>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleAction('billing')}
-                    className={`mt-6 w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer ${
-                      tier.popular
-                        ? 'btn-gold'
-                        : 'bg-white/5 hover:bg-white/10 border border-white/15 text-white transition-colors'
-                    }`}
-                  >
-                    {tier.monthlyUsd === 0 ? 'Start Free' : `Select ${tier.name}`}
-                  </button>
+                  <div className="mt-6 space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (tier.monthlyUsd === 0) {
+                          if (user && account && account.creditsBalance <= 0) {
+                            openPaymentModal({
+                              reason: 'free_finished',
+                              message:
+                                'Your Free Plan starter credits are finished. Upgrade via PayPal to unlock Starter, Creator, Pro, or Agency capacity.',
+                            });
+                            return;
+                          }
+                          void handleAction('dashboard');
+                        } else {
+                          openPaymentModal({
+                            reason: 'plan_upgrade',
+                            planId: tier.id,
+                            planName: tier.name,
+                            priceLabel: annualBilling ? `$${tier.annualUsd}/yr` : `$${tier.monthlyUsd}/mo`,
+                            creditsLabel: tier.credits,
+                          });
+                        }
+                      }}
+                      className={`w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer ${
+                        tier.popular
+                          ? 'btn-gold'
+                          : 'bg-white/5 hover:bg-white/10 border border-white/15 text-white transition-colors'
+                      }`}
+                    >
+                      {tier.monthlyUsd === 0 ? 'Start Free' : `Pay with PayPal · ${tier.name}`}
+                    </button>
+                    {tier.monthlyUsd > 0 && (
+                      <a
+                        href="https://www.paypal.com/ncp/payment/E5UA4KSL9FVFU"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-center text-[11px] text-[#F4B400] hover:underline"
+                      >
+                        Direct PayPal Checkout →
+                      </a>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -741,7 +800,11 @@ export function LandingPage({ onEnterStudio }: LandingPageProps) {
             </div>
           </div>
         </section>
+        <AdSlotRenderer placementId="footer_banner" className="max-w-7xl mx-auto px-6 pb-8" />
       </main>
+
+      <AdSlotRenderer placementId="floating_ad" />
+      <AdSlotRenderer placementId="popup_ad" />
 
       {/* 14. Footer */}
       <footer className="border-t border-white/10 bg-[#030816]">
@@ -752,6 +815,22 @@ export function LandingPage({ onEnterStudio }: LandingPageProps) {
             <a href="#video-studio" className="hover:text-white transition-colors">60–180s Video</a>
             <a href="#templates" className="hover:text-white transition-colors">Templates</a>
             <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
+            <button
+              type="button"
+              onClick={() => handleAction('advertiser')}
+              className="hover:text-[#F4B400] transition-colors cursor-pointer"
+            >
+              Advertise With Us
+            </button>
+            {onOpenDownloadCenter && (
+              <button
+                type="button"
+                onClick={onOpenDownloadCenter}
+                className="hover:text-[#F4B400] transition-colors cursor-pointer"
+              >
+                Download App
+              </button>
+            )}
             <button
               type="button"
               onClick={() => handleAction('dashboard')}

@@ -111,12 +111,33 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["userId", "userEmail", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "UserFile": {
+      "title": "UserFile",
+      "description": "Metadata for user media uploaded to Firebase Storage at user-uploads/{userId}/{fileName}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "storagePath": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "downloadUrl": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "bytes": { "type": "number" },
+        "category": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fileName", "storagePath", "downloadUrl", "mimeType", "bytes", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
       "description": "Private user profiles keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/UserFile" },
+      "description": "Uploaded file metadata stored in user subcollection."
     },
     "/projects/{projectId}": {
       "schema": { "$ref": "#/entities/Project" },

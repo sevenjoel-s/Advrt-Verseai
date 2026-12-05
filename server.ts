@@ -49,11 +49,38 @@ import {
   isGeminiConfigured,
 } from './src/server/ai.ts';
 import { reRenderEditedTimeline, runVideoProductionPipeline } from './src/server/videoPipeline.ts';
+import { createEnterpriseRouter } from './src/server/enterpriseRoutes.ts';
+import { getEnterpriseState } from './src/server/enterpriseStore.ts';
+import { ensureSubscriberRecord } from './src/server/emailService.ts';
 
 const execFileAsync = promisify(execFile);
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+
+function resolvePort(): number {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--port' && args[i + 1]) {
+      const parsed = Number(args[i + 1]);
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+    if (args[i].startsWith('--port=')) {
+      const parsed = Number(args[i].slice('--port='.length));
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+  }
+  if (process.env.NODE_ENV !== 'production') {
+    const envPort = Number(process.env.PORT);
+    // Cloud Run containers often set PORT=8080 (bound by nginx); dev proxy always expects port 3000.
+    if (Number.isFinite(envPort) && envPort > 0 && envPort !== 8080) {
+      return envPort;
+    }
+    return 3000;
+  }
+  return Number(process.env.PORT) || 3000;
+}
+
+const PORT = resolvePort();
 
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '15mb' }));
@@ -64,6 +91,7 @@ const ALLOWED_UPLOAD_MIMES = new Set([
   'image/png',
   'image/jpeg',
   'image/webp',
+  'image/gif',
   'video/mp4',
   'video/webm',
   'audio/mpeg',
@@ -119,17 +147,32 @@ app.get('/api/billing/catalog', (_req: Request, res: Response) => {
 app.get('/api/billing/me', requireAuth, (req: AuthRequest, res: Response) => {
   const uid = req.user!.uid;
   const email = req.user!.email || '';
+  const estate = getEnterpriseState();
+  if (estate.bannedUids[uid]) {
+    res.status(403).json({ error: `Account suspended/banned: ${estate.bannedUids[uid].reason}` });
+    return;
+  }
   const account = ensureAccount(uid, email, req.user!.name);
   const storageBytes = getUserStorageBytes(uid);
-  const isAdmin = email === ADMIN_EMAIL && req.user!.email_verified === true;
+  const subscriber = email
+    ? ensureSubscriberRecord({
+        userId: uid,
+        email,
+        name: req.user!.name || account.displayName,
+        emailVerified: req.user!.email_verified === true,
+      })
+    : null;
   res.json({
     account,
-    isAdmin,
+    isAdmin: false,
     storageMb: Math.round((storageBytes / (1024 * 1024)) * 100) / 100,
     transactions: listUserTransactions(uid),
     invoices: listUserInvoices(uid),
     providerSettings: getProviderSettings(),
     geminiConfigured: isGeminiConfigured(),
+    emailVerified: Boolean(subscriber?.emailVerified || req.user!.email_verified),
+    consentedMarketing: Boolean(subscriber?.consentedMarketing && !subscriber?.unsubscribed),
+    etbExchangeRate: estate.systemConfig.etbExchangeRate,
   });
 });
 
@@ -912,6 +955,9 @@ app.post('/api/admin/jobs/:jobId/retry', requireAuth, requireAdmin, (req: AuthRe
   void runVideoProductionPipeline(job.jobId);
   res.json({ job });
 });
+
+// Mount Enterprise Routes (Private Admin, Ads, SEO, Email, App Releases & PWA)
+app.use('/api', createEnterpriseRouter());
 
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {

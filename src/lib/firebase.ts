@@ -1,12 +1,23 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import { getStorage } from 'firebase/storage';
+
+// User-configured Firebase Web App configuration for project "advrt-verse"
+const firebaseConfig = {
+  apiKey: 'AIzaSyCDBVN_vMwtcm4Y2jwHpdEudIS_65Mj_10',
+  authDomain: 'advrt-verse.firebaseapp.com',
+  projectId: 'advrt-verse',
+  storageBucket: 'advrt-verse.firebasestorage.app',
+  messagingSenderId: '911663157436',
+  appId: '1:911663157436:web:dbbe5a39536fd86a0d00b9',
+};
 
 const app = initializeApp(firebaseConfig);
 
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = getFirestore(app);
 export const auth = getAuth(app);
+export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 

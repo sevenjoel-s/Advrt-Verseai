@@ -53,7 +53,28 @@
 }
 
 .ai-glow {
-  box-shadow: 0 0 60px -15px rgba(30, 144, 255, 0.25), 0 0 80px -25px rgba(138, 43, 226, 0.2);
+  box-shadow: 0 0 60px -15px rgba(30, 144, 255, 0.25), 0 0 80px -25px rgba(245, 158, 11, 0.22);
+}
+
+.warm-glow {
+  box-shadow: 0 0 48px -12px rgba(244, 180, 0, 0.26), 0 0 64px -20px rgba(234, 88, 12, 0.16);
+}
+
+.warm-surface {
+  background: linear-gradient(145deg, rgba(14, 29, 64, 0.85) 0%, rgba(28, 36, 62, 0.72) 100%);
+  border: 1px solid rgba(244, 180, 0, 0.18);
+  backdrop-filter: blur(16px);
+}
+
+.admin-light-theme {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.admin-light-theme .admin-card {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
 }
 
 @media (prefers-reduced-motion: reduce) {

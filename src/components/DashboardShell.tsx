@@ -14,9 +14,10 @@ import {
   Menu,
   Mic,
   Palette,
+  Search,
   Settings,
   Share2,
-  Shield,
+  Smartphone,
   Sparkles,
   Upload,
   X,
@@ -45,7 +46,6 @@ import {
   VoiceAndMusicStudioView,
 } from './studios/AudioScriptMarketingStudio.tsx';
 import {
-  AdminConsoleView,
   BillingAndCreditsView,
   BrandKitView,
   DashboardHomeView,
@@ -54,6 +54,8 @@ import {
   TemplatesMarketplaceView,
   WorkspaceSection,
 } from './studios/WorkspaceViews.tsx';
+import { AdvertiserPortalView } from './studios/AdvertiserPortalView.tsx';
+import { SeoPlatformView } from './studios/SeoPlatformView.tsx';
 
 interface NavGroup {
   label: string;
@@ -90,6 +92,13 @@ const BASE_NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: 'Growth & Distribution',
+    items: [
+      { id: 'advertiser', label: 'Advertiser Portal', icon: Megaphone },
+      { id: 'seo', label: 'SEO & ASO Studio', icon: Search },
+    ],
+  },
+  {
     label: 'Account',
     items: [
       { id: 'billing', label: 'Subscription & Credits', icon: CreditCard },
@@ -102,12 +111,14 @@ export function DashboardShell({
   initialSection = 'dashboard',
   initialSeedPrompt,
   onBackToLanding,
+  onOpenDownloadCenter,
 }: {
   initialSection?: WorkspaceSection;
   initialSeedPrompt?: string;
   onBackToLanding: () => void;
+  onOpenDownloadCenter?: () => void;
 }) {
-  const { user, account, isAdmin, logout } = useAuth();
+  const { user, account, logout } = useAuth();
   const [activeSection, setActiveSection] = useState<WorkspaceSection>(initialSection);
   const [seedPrompt, setSeedPrompt] = useState<string | undefined>(initialSeedPrompt);
   const [seedScript, setSeedScript] = useState<string | undefined>(undefined);
@@ -148,15 +159,7 @@ export function DashboardShell({
     setMobileMenuOpen(false);
   };
 
-  const navGroups: NavGroup[] = isAdmin
-    ? [
-        ...BASE_NAV_GROUPS,
-        {
-          label: 'Administration',
-          items: [{ id: 'admin', label: 'Admin Console', icon: Shield }],
-        },
-      ]
-    : BASE_NAV_GROUPS;
+  const navGroups: NavGroup[] = BASE_NAV_GROUPS;
 
   const activeTitle =
     navGroups.flatMap((g) => g.items).find((item) => item.id === activeSection)?.label ||
@@ -277,6 +280,16 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            {onOpenDownloadCenter && (
+              <button
+                type="button"
+                onClick={onOpenDownloadCenter}
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-300 whitespace-nowrap cursor-pointer"
+              >
+                <Smartphone className="w-3.5 h-3.5 text-[#F4B400]" />
+                Download App
+              </button>
+            )}
             <button
               type="button"
               onClick={onBackToLanding}
@@ -369,7 +382,8 @@ export function DashboardShell({
           {activeSection === 'settings' && (
             <SettingsAndHelpView projects={projects} brandKits={brandKits} />
           )}
-          {activeSection === 'admin' && <AdminConsoleView />}
+          {activeSection === 'advertiser' && <AdvertiserPortalView />}
+          {activeSection === 'seo' && <SeoPlatformView />}
         </main>
       </div>
     </div>

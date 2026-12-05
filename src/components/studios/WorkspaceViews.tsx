@@ -44,6 +44,12 @@ import {
   updateSupportTicketAdmin,
   updateUserProfileDoc,
 } from '../../lib/firestoreRepo.ts';
+import {
+  UserFileDoc,
+  deleteUserFileFromFirebase,
+  subscribeUserFiles,
+  uploadUserFileToFirebase,
+} from '../../lib/storageRepo.ts';
 import { useAuth } from '../../context/AuthContext.tsx';
 
 export type WorkspaceSection =
@@ -63,7 +69,8 @@ export type WorkspaceSection =
   | 'brandkit'
   | 'billing'
   | 'settings'
-  | 'admin';
+  | 'advertiser'
+  | 'seo';
 
 const CREDIT_PACK_CATALOG = [
   { id: 'pack_300', name: 'Starter Boost', credits: 300, priceUsd: 19 },
@@ -90,7 +97,7 @@ export function DashboardHomeView({
   onNavigate: (section: WorkspaceSection, seedPrompt?: string) => void;
   onOpenVideoJob: (jobId: string) => void;
 }) {
-  const { account, storageMb, geminiConfigured, user } = useAuth();
+  const { account, storageMb, geminiConfigured, user, requireCreditsOrPromptPayment } = useAuth();
 
   const videoCount = Math.max(
     account?.totalVideos ?? 0,
@@ -118,7 +125,10 @@ export function DashboardHomeView({
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={() => onNavigate('video')}
+            onClick={() => {
+              if (!requireCreditsOrPromptPayment(1, 'create a new 60–180s commercial video')) return;
+              onNavigate('video');
+            }}
             className="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
           >
             <Film className="w-4 h-4" />
@@ -126,7 +136,10 @@ export function DashboardHomeView({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('image')}
+            onClick={() => {
+              if (!requireCreditsOrPromptPayment(1, 'create a new AI image ad')) return;
+              onNavigate('image');
+            }}
             className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-sm font-medium text-white inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
           >
             <ImageIcon className="w-4 h-4 text-[#1E90FF]" />
@@ -215,7 +228,10 @@ export function DashboardHomeView({
             <p className="text-sm text-slate-300">No saved projects yet. Generate your first 60–180s commercial or visual campaign to see it here.</p>
             <button
               type="button"
-              onClick={() => onNavigate('video')}
+              onClick={() => {
+                if (!requireCreditsOrPromptPayment(1, 'create your first commercial video')) return;
+                onNavigate('video');
+              }}
               className="btn-gold px-5 py-2 rounded-xl text-xs font-bold cursor-pointer"
             >
               Create First Video Ad
@@ -289,13 +305,46 @@ export function ProjectsAndDownloadsView({
   onOpenVideoJob: (jobId: string) => void;
   onNavigate: (section: WorkspaceSection) => void;
 }) {
-  const { user } = useAuth();
+  const { user, requireCreditsOrPromptPayment } = useAuth();
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [tab, setTab] = useState<'active' | 'favorites' | 'archived'>('active');
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameText, setRenameText] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [cloudFiles, setCloudFiles] = useState<UserFileDoc[]>([]);
+  const [uploadingCloud, setUploadingCloud] = useState(false);
+  const [uploadPct, setUploadPct] = useState(0);
+  const [cloudErr, setCloudErr] = useState<string | null>(null);
+  const [cloudMsg, setCloudMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    return subscribeUserFiles(user.uid, setCloudFiles, (err) => {
+      console.warn('Cloud files subscription notice:', err.message);
+    });
+  }, [user]);
+
+  const handleCloudUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingCloud(true);
+    setUploadPct(0);
+    setCloudErr(null);
+    setCloudMsg(null);
+    try {
+      const saved = await uploadUserFileToFirebase(file, {
+        category: 'library',
+        onProgress: setUploadPct,
+      });
+      setCloudMsg(`Uploaded "${saved.fileName}" to ${saved.storagePath}`);
+    } catch (err) {
+      setCloudErr(err instanceof Error ? err.message : 'Firebase Storage upload failed.');
+    } finally {
+      setUploadingCloud(false);
+      e.target.value = '';
+    }
+  };
 
   const filtered = useMemo(() => {
     return projects.filter((p) => {
@@ -363,12 +412,102 @@ export function ProjectsAndDownloadsView({
         </div>
         <button
           type="button"
-          onClick={() => onNavigate('video')}
+          onClick={() => {
+            if (!requireCreditsOrPromptPayment(1, 'create a new campaign')) return;
+            onNavigate('video');
+          }}
           className="btn-gold px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2 self-start cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           New Campaign
         </button>
+      </div>
+
+      {/* Firebase Storage + Firestore User Uploads */}
+      <div className="glass-surface rounded-2xl p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-base font-bold text-white">
+              Cloud File Uploads (Firebase Storage &amp; Firestore)
+            </h2>
+            <p className="text-xs text-slate-400">
+              Files upload to <code className="text-slate-300">user-uploads/{user?.uid || 'uid'}/fileName</code> and save metadata in <code className="text-slate-300">users/{user?.uid || 'uid'}/files</code>.
+            </p>
+          </div>
+          <label className="btn-gold px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 cursor-pointer self-start shrink-0">
+            {uploadingCloud ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+            {uploadingCloud ? `Uploading ${uploadPct}%` : 'Upload File'}
+            <input type="file" onChange={handleCloudUpload} className="hidden" />
+          </label>
+        </div>
+
+        {cloudErr && (
+          <div className="rounded-xl bg-red-500/15 border border-red-500/30 px-3 py-2 text-xs text-red-200">
+            {cloudErr}
+          </div>
+        )}
+        {cloudMsg && (
+          <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3 py-2 text-xs text-emerald-200">
+            {cloudMsg}
+          </div>
+        )}
+
+        {cloudFiles.length === 0 ? (
+          <p className="text-xs text-slate-400">No cloud files uploaded yet.</p>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {cloudFiles.map((cf) => (
+              <div key={cf.id} className="rounded-xl bg-[#040C1E] border border-white/10 p-3 flex flex-col justify-between gap-2.5">
+                <div className="space-y-1.5">
+                  {cf.mimeType.startsWith('image/') && (
+                    <img
+                      src={cf.downloadUrl}
+                      alt={cf.fileName}
+                      className="w-full h-24 object-cover rounded-lg bg-[#071636]"
+                    />
+                  )}
+                  <p className="text-xs font-semibold text-white truncate" title={cf.fileName}>
+                    {cf.fileName}
+                  </p>
+                  <p className="text-[11px] font-mono-num text-slate-400">
+                    {Math.max(1, Math.round(cf.bytes / 1024))} KB · {cf.mimeType.split('/')[1] || 'file'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 pt-1 border-t border-white/10">
+                  <a
+                    href={cf.downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-center text-[11px] font-semibold text-[#F4B400] inline-flex items-center justify-center gap-1"
+                  >
+                    <Download className="w-3 h-3" /> Open
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(cf.downloadUrl);
+                      setCloudMsg(`Copied download URL for ${cf.fileName}`);
+                    }}
+                    className="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-slate-300 cursor-pointer"
+                  >
+                    Copy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!user) return;
+                      void deleteUserFileFromFirebase(user.uid, cf.id, cf.storagePath);
+                    }}
+                    className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 cursor-pointer"
+                    title="Delete file"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Filters Bar */}
@@ -1107,40 +1246,8 @@ export function TemplatesMarketplaceView({
 // 5. Subscription, Credits & Billing Ledger
 // ---------------------------------------------------------------------------
 export function BillingAndCreditsView() {
-  const { account, transactions, invoices, refreshBilling } = useAuth();
+  const { account, transactions, invoices, openPaymentModal } = useAuth();
   const [annual, setAnnual] = useState(false);
-  const [busyKey, setBusyKey] = useState<string | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-
-  const handleCheckout = async (params: { plan?: string; packId?: string }) => {
-    const key = params.plan || params.packId || 'checkout';
-    setBusyKey(key);
-    setMsg(null);
-    setErr(null);
-    try {
-      const res = await apiFetch<{ account: { creditsBalance: number; plan: string }; invoice?: { id: string } }>(
-        '/api/billing/checkout',
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            plan: params.plan,
-            billingCycle: annual ? 'annual' : 'monthly',
-            packId: params.packId,
-            idempotencyKey: `chk_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-          }),
-        }
-      );
-      await refreshBilling();
-      setMsg(
-        `Billing updated (${res.invoice?.id || 'verified'}). Current balance: ${res.account.creditsBalance} credits.`
-      );
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Checkout failed.');
-    } finally {
-      setBusyKey(null);
-    }
-  };
 
   return (
     <div className="space-y-8">
@@ -1175,14 +1282,12 @@ export function BillingAndCreditsView() {
         </div>
       </div>
 
-      {msg && <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-300">{msg}</div>}
-      {err && <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">{err}</div>}
-
       {/* Plan Tiers */}
       <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-4">
         {PRICING_TIERS.map((tier) => {
           const isCurrent = account?.plan === tier.id;
           const displayMonthly = annual ? Math.round(tier.annualUsd / 12) : tier.monthlyUsd;
+          const priceLabel = annual && tier.annualUsd > 0 ? `$${tier.annualUsd}/yr` : `$${tier.monthlyUsd}/mo`;
           return (
             <div
               key={tier.id}
@@ -1206,24 +1311,47 @@ export function BillingAndCreditsView() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled={busyKey === tier.id}
-                onClick={() => handleCheckout({ plan: tier.id })}
-                className={`mt-5 w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer ${
-                  isCurrent
-                    ? 'bg-white/10 text-[#F4B400] border border-[#F4B400]/40'
-                    : tier.popular
-                    ? 'btn-gold'
-                    : 'bg-white/5 hover:bg-white/10 border border-white/15 text-white'
-                }`}
-              >
-                {busyKey === tier.id
-                  ? 'Processing...'
-                  : isCurrent
-                  ? 'Renew / Add Monthly Credits'
-                  : `Switch to ${tier.name}`}
-              </button>
+              <div className="mt-5 space-y-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openPaymentModal({
+                      reason: tier.monthlyUsd === 0 && (account?.creditsBalance ?? 0) <= 0 ? 'free_finished' : 'plan_upgrade',
+                      planId: tier.id === 'free' ? 'starter' : tier.id,
+                      planName: tier.id === 'free' ? 'Upgrade from Free Plan' : tier.name,
+                      priceLabel: tier.id === 'free' ? '$19/mo' : priceLabel,
+                      creditsLabel: tier.credits,
+                      message:
+                        tier.id === 'free'
+                          ? 'Free Plan includes 150 starter credits. Upgrade via PayPal whenever your credits finish.'
+                          : undefined,
+                    })
+                  }
+                  className={`w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer ${
+                    isCurrent
+                      ? 'bg-white/10 text-[#F4B400] border border-[#F4B400]/40'
+                      : tier.popular
+                      ? 'btn-gold'
+                      : 'bg-white/5 hover:bg-white/10 border border-white/15 text-white'
+                  }`}
+                >
+                  {tier.monthlyUsd === 0
+                    ? isCurrent
+                      ? 'Upgrade via PayPal'
+                      : 'Select Free / Upgrade'
+                    : isCurrent
+                    ? 'Renew via PayPal'
+                    : `Pay with PayPal · ${tier.name}`}
+                </button>
+                <a
+                  href="https://www.paypal.com/ncp/payment/E5UA4KSL9FVFU"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-center text-[11px] text-[#F4B400] hover:underline"
+                >
+                  PayPal Checkout Link →
+                </a>
+              </div>
             </div>
           );
         })}
@@ -1241,14 +1369,61 @@ export function BillingAndCreditsView() {
               </div>
               <button
                 type="button"
-                disabled={busyKey === pack.id}
-                onClick={() => handleCheckout({ packId: pack.id })}
+                onClick={() =>
+                  openPaymentModal({
+                    reason: 'credit_pack',
+                    planId: pack.id,
+                    planName: `${pack.name} (${pack.credits} Credits)`,
+                    priceLabel: `$${pack.priceUsd}`,
+                  })
+                }
                 className="btn-gold px-4 py-2 rounded-xl text-xs font-bold font-mono-num whitespace-nowrap cursor-pointer"
               >
-                {busyKey === pack.id ? '...' : `Buy $${pack.priceUsd}`}
+                Buy ${pack.priceUsd} (PayPal)
               </button>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* PayPal & International Card Gateway */}
+      <div className="warm-surface rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="space-y-2 max-w-xl">
+          <h2 className="font-display text-lg font-bold text-white flex items-center gap-2">
+            <CreditCard className="w-5 h-5 text-[#F4B400]" />
+            Direct PayPal & Card Checkout
+          </h2>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            Pay directly using PayPal, Visa, Mastercard, or Debit Cards via the verified checkout gateway below. Invoices and AI credit allocations appear automatically in your ledger upon settlement.
+          </p>
+        </div>
+        <div className="inline-flex flex-col items-center gap-2 rounded-xl bg-white p-3.5 text-slate-900 shadow-lg shrink-0">
+          <form
+            action="https://www.paypal.com/ncp/payment/E5UA4KSL9FVFU"
+            method="post"
+            target="_blank"
+            className="flex flex-col items-center gap-2"
+          >
+            <input
+              type="submit"
+              value="Buy Now"
+              className="cursor-pointer font-bold border-0 rounded px-6 h-10 min-w-[11.625rem] text-sm"
+              style={{ backgroundColor: '#FFD140', color: '#000000' }}
+            />
+            <img
+              src="https://www.paypalobjects.com/images/Debit_Credit.svg"
+              alt="Debit or Credit Card accepted via PayPal"
+              className="h-6"
+            />
+            <div className="text-[11px] text-slate-600 flex items-center gap-1">
+              <span>Powered by</span>
+              <img
+                src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg"
+                alt="PayPal"
+                className="h-3.5"
+              />
+            </div>
+          </form>
         </div>
       </div>
 
@@ -1340,11 +1515,15 @@ export function SettingsAndHelpView({
   projects: ProjectDoc[];
   brandKits: BrandKitDoc[];
 }) {
-  const { user, account, isAdmin, transactions, invoices, logout } = useAuth();
+  const { user, account, isAdmin, transactions, invoices, logout, emailVerified, consentedMarketing, refreshBilling } = useAuth();
   const [displayName, setDisplayName] = useState(account?.displayName || user?.displayName || '');
   const [companyName, setCompanyName] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
+  const [verifMsg, setVerifMsg] = useState<string | null>(null);
+  const [verifErr, setVerifErr] = useState<string | null>(null);
+  const [verifBusy, setVerifBusy] = useState(false);
+  const [mktBusy, setMktBusy] = useState(false);
 
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -1356,6 +1535,35 @@ export function SettingsAndHelpView({
     if (!user) return;
     return subscribeUserSupportTickets(user.uid, isAdmin, setTickets);
   }, [user, isAdmin]);
+
+  const handleRequestEmailVerification = async () => {
+    setVerifBusy(true);
+    setVerifMsg(null);
+    setVerifErr(null);
+    try {
+      const res = await apiFetch<{ expiresInMinutes: number }>('/api/email/request-verification', {
+        method: 'POST',
+      });
+      setVerifMsg(`Verification email dispatched to ${user?.email}. Link valid for ${res.expiresInMinutes} minutes.`);
+    } catch (e) {
+      setVerifErr(e instanceof Error ? e.message : 'Failed to send verification email.');
+    } finally {
+      setVerifBusy(false);
+    }
+  };
+
+  const handleToggleMarketing = async (nextVal: boolean) => {
+    setMktBusy(true);
+    try {
+      await apiFetch('/api/email/preferences', {
+        method: 'POST',
+        body: JSON.stringify({ consentedMarketing: nextVal }),
+      });
+      await refreshBilling();
+    } finally {
+      setMktBusy(false);
+    }
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1451,6 +1659,44 @@ export function SettingsAndHelpView({
             {savingProfile ? 'Saving...' : 'Save Profile'}
           </button>
         </form>
+
+        <div className="glass-surface rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-bold text-white">Email Verification & Preferences</h2>
+            <span
+              className={`px-2.5 py-0.5 rounded text-xs font-bold ${
+                emailVerified ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
+              }`}
+            >
+              {emailVerified ? 'Verified' : 'Unverified'}
+            </span>
+          </div>
+          <p className="text-xs text-slate-400">
+            Verify ownership of <strong>{user?.email}</strong> to receive invoices, password resets, and platform security alerts.
+          </p>
+          {verifMsg && <p className="text-xs text-emerald-400">{verifMsg}</p>}
+          {verifErr && <p className="text-xs text-red-400">{verifErr}</p>}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={verifBusy}
+              onClick={handleRequestEmailVerification}
+              className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white cursor-pointer"
+            >
+              {verifBusy ? 'Sending...' : 'Send / Resend Verification Email'}
+            </button>
+          </div>
+          <label className="flex items-center justify-between gap-3 pt-3 border-t border-white/10 cursor-pointer text-xs text-slate-300">
+            <span>Receive promotional updates, campaign templates, and product release emails</span>
+            <input
+              type="checkbox"
+              disabled={mktBusy}
+              checked={consentedMarketing}
+              onChange={(e) => handleToggleMarketing(e.target.checked)}
+              className="w-4 h-4 accent-[#F4B400]"
+            />
+          </label>
+        </div>
 
         <div className="glass-surface rounded-2xl p-6 space-y-4">
           <h2 className="font-display text-lg font-bold text-white">Data Portability & Session</h2>

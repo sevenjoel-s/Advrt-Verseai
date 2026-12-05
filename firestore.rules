@@ -145,6 +145,20 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidUserFile(data) {
+      return data.keys().hasAll(['userId', 'fileName', 'storagePath', 'downloadUrl', 'mimeType', 'bytes', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'fileName', 'storagePath', 'downloadUrl', 'mimeType', 'bytes', 'category', 'createdAt', 'updatedAt']) &&
+        isValidId(data.userId) &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 240 &&
+        data.storagePath is string && data.storagePath.size() >= 1 && data.storagePath.size() <= 500 &&
+        data.downloadUrl is string && data.downloadUrl.size() >= 1 && data.downloadUrl.size() <= 2000 &&
+        data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 120 &&
+        data.bytes is number && data.bytes >= 0 && data.bytes <= 104857600 &&
+        (!('category' in data) || (data.category is string && data.category.size() <= 40)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     match /admins/{adminId} {
       allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
       allow list: if isAdmin();
@@ -177,6 +191,34 @@ service cloud.firestore {
           )
         );
       allow delete: if isValidId(userId) && isAdmin();
+
+      match /files/{fileId} {
+        allow get: if isValidId(userId) && isValidId(fileId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && isSignedIn() && ((isOwner(userId) && resource.data.userId == request.auth.uid) || isAdmin());
+        allow create: if isValidId(userId) &&
+          isValidId(fileId) &&
+          isVerified() &&
+          isOwner(userId) &&
+          isValidUserFile(incoming()) &&
+          incoming().userId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) &&
+          isValidId(fileId) &&
+          isVerified() &&
+          isValidUserFile(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().storagePath == existing().storagePath &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() || (
+              isOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['fileName', 'category', 'downloadUrl', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(fileId) && isVerified() && (isOwner(userId) || isAdmin());
+      }
     }
 
     match /projects/{projectId} {

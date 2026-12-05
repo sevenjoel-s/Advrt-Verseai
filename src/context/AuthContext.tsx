@@ -1,7 +1,19 @@
-import React, { Component, createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import React, { Component, createContext, useContext, useEffect, useRef, useState } from 'react';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+  User,
+} from 'firebase/auth';
+import { AuthModal, AuthModalView } from '../components/AuthModal.tsx';
+import { PayPalPaymentModal, PaymentModalContext } from '../components/PayPalPaymentModal.tsx';
 import { auth, googleProvider, testFirestoreConnection } from '../lib/firebase.ts';
-import { apiFetch } from '../lib/api.ts';
+import { apiFetch, registerPaymentRequiredListener } from '../lib/api.ts';
 import { ensureUserProfileDoc } from '../lib/firestoreRepo.ts';
 
 export interface BackendAccount {
@@ -38,8 +50,18 @@ export interface InvoiceItem {
   createdAt: string;
 }
 
+interface OpenPaymentModalOptions {
+  reason?: PaymentModalContext['reason'];
+  planId?: string;
+  planName?: string;
+  priceLabel?: string;
+  creditsLabel?: string;
+  message?: string;
+}
+
 interface AuthContextValue {
   user: User | null;
+  unverifiedUser: User | null;
   authReady: boolean;
   isAdmin: boolean;
   account: BackendAccount | null;
@@ -47,17 +69,26 @@ interface AuthContextValue {
   transactions: CreditTransactionItem[];
   invoices: InvoiceItem[];
   geminiConfigured: boolean;
+  emailVerified: boolean;
+  consentedMarketing: boolean;
+  etbExchangeRate: number;
   signingIn: boolean;
   authError: string | null;
   signInWithGoogle: () => Promise<void>;
+  openAuthModal: (initialView?: AuthModalView, onAfterLogin?: () => void) => void;
+  closeAuthModal: () => void;
   logout: () => Promise<void>;
   refreshBilling: () => Promise<void>;
+  openPaymentModal: (opts?: OpenPaymentModalOptions) => void;
+  closePaymentModal: () => void;
+  requireCreditsOrPromptPayment: (requiredCredits?: number, actionLabel?: string) => boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [unverifiedUser, setUnverifiedUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [account, setAccount] = useState<BackendAccount | null>(null);
@@ -65,11 +96,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [transactions, setTransactions] = useState<CreditTransactionItem[]>([]);
   const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
   const [geminiConfigured, setGeminiConfigured] = useState(true);
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [consentedMarketing, setConsentedMarketing] = useState(false);
+  const [etbExchangeRate, setEtbExchangeRate] = useState(125);
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalView, setAuthModalView] = useState<AuthModalView>('login');
+  const [emailNotice, setEmailNotice] = useState<string | null>(null);
+  const suppressNextAuthChangeRef = useRef(false);
+  const pendingAfterLoginRef = useRef<(() => void) | null>(null);
+
+  const [paymentModal, setPaymentModal] = useState<PaymentModalContext>({
+    open: false,
+    reason: 'plan_upgrade',
+  });
+
   const refreshBilling = async () => {
-    if (!auth.currentUser) return;
+    const current = auth.currentUser;
+    if (!current || !current.emailVerified) return;
     try {
       const data = await apiFetch<{
         account: BackendAccount;
@@ -78,37 +124,82 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         transactions: CreditTransactionItem[];
         invoices: InvoiceItem[];
         geminiConfigured: boolean;
+        emailVerified?: boolean;
+        consentedMarketing?: boolean;
+        etbExchangeRate?: number;
       }>('/api/billing/me');
       setAccount(data.account);
-      setIsAdmin(data.isAdmin);
+      setIsAdmin(false);
       setStorageMb(data.storageMb);
       setTransactions(data.transactions);
       setInvoices(data.invoices);
       setGeminiConfigured(data.geminiConfigured);
+      setEmailVerified(Boolean(data.emailVerified || current.emailVerified));
+      setConsentedMarketing(Boolean(data.consentedMarketing));
+      if (data.etbExchangeRate) setEtbExchangeRate(data.etbExchangeRate);
     } catch (err) {
       console.error('Failed to sync billing state:', err);
     }
   };
 
   useEffect(() => {
+    registerPaymentRequiredListener(({ message }) => {
+      setPaymentModal({
+        open: true,
+        reason: 'free_finished',
+        message:
+          message ||
+          'Your Free Plan credits are finished. Upgrade with PayPal to keep creating advertisements.',
+      });
+    });
+    return () => registerPaymentRequiredListener(null);
+  }, []);
+
+  useEffect(() => {
     void testFirestoreConnection();
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (suppressNextAuthChangeRef.current) {
+        return;
+      }
+
+      if (firebaseUser && !firebaseUser.emailVerified) {
+        // Block workspace entry and DB/Storage saves until email is verified
+        setUser(null);
+        setUnverifiedUser(firebaseUser);
+        setAccount(null);
+        setIsAdmin(false);
+        setEmailVerified(false);
+        setEmailNotice(firebaseUser.email || null);
+        setAuthModalView('verification_blocked');
+        setAuthModalOpen(true);
+        setAuthReady(true);
+        return;
+      }
+
+      setUnverifiedUser(null);
       setUser(firebaseUser);
-      if (firebaseUser) {
+      if (firebaseUser && firebaseUser.emailVerified) {
+        setEmailVerified(true);
         try {
           await ensureUserProfileDoc({
             uid: firebaseUser.uid,
             email: firebaseUser.email || '',
-            displayName: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Creator',
+            displayName:
+              firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Creator',
             photoUrl: firebaseUser.photoURL || '',
           });
         } catch (err) {
-          console.error('Profile sync failed:', err);
+          console.error('Profile sync pending Firestore rules/setup:', err);
         }
         await refreshBilling();
+        setAuthModalOpen(false);
+        const cb = pendingAfterLoginRef.current;
+        pendingAfterLoginRef.current = null;
+        if (cb) cb();
       } else {
         setAccount(null);
         setIsAdmin(false);
+        setEmailVerified(false);
         setTransactions([]);
         setInvoices([]);
       }
@@ -116,6 +207,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     return () => unsub();
   }, []);
+
+  const openAuthModal = (initialView: AuthModalView = 'login', onAfterLogin?: () => void) => {
+    if (onAfterLogin) {
+      pendingAfterLoginRef.current = onAfterLogin;
+    }
+    setAuthError(null);
+    if (unverifiedUser) {
+      setEmailNotice(unverifiedUser.email || null);
+      setAuthModalView('verification_blocked');
+    } else {
+      setAuthModalView(initialView);
+    }
+    setAuthModalOpen(true);
+  };
+
+  const closeAuthModal = () => {
+    if (authModalView === 'verification_blocked' && unverifiedUser) {
+      return;
+    }
+    pendingAfterLoginRef.current = null;
+    setAuthModalOpen(false);
+  };
 
   const signInWithGoogle = async () => {
     setSigningIn(true);
@@ -130,17 +243,186 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const handleEmailSignIn = async (email: string, password: string) => {
+    setSigningIn(true);
+    setAuthError(null);
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      await cred.user.reload();
+      if (!cred.user.emailVerified) {
+        setUser(null);
+        setUnverifiedUser(cred.user);
+        setEmailNotice(cred.user.email || email);
+        setAuthModalView('verification_blocked');
+        setAuthModalOpen(true);
+        return;
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Email sign-in failed.';
+      setAuthError(msg);
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleEmailSignUp = async (name: string, email: string, password: string) => {
+    setSigningIn(true);
+    setAuthError(null);
+    suppressNextAuthChangeRef.current = true;
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      if (name) {
+        await updateProfile(cred.user, { displayName: name });
+      }
+      await sendEmailVerification(cred.user);
+      // Requirement: do NOT login after sign up — immediately sign out and prompt verification email check
+      await signOut(auth);
+      setUser(null);
+      setUnverifiedUser(null);
+      setEmailNotice(email);
+      setAuthModalView('check_email');
+      setAuthModalOpen(true);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Account creation failed.';
+      setAuthError(msg);
+    } finally {
+      suppressNextAuthChangeRef.current = false;
+      setSigningIn(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!unverifiedUser) return;
+    setSigningIn(true);
+    setAuthError(null);
+    try {
+      await sendEmailVerification(unverifiedUser);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Could not resend verification email.');
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleRecheckVerification = async () => {
+    if (!unverifiedUser) return;
+    setSigningIn(true);
+    setAuthError(null);
+    try {
+      await unverifiedUser.reload();
+      const refreshed = auth.currentUser;
+      if (refreshed && refreshed.emailVerified) {
+        await refreshed.getIdToken(true);
+        setUnverifiedUser(null);
+        setUser(refreshed);
+        setEmailVerified(true);
+        try {
+          await ensureUserProfileDoc({
+            uid: refreshed.uid,
+            email: refreshed.email || '',
+            displayName: refreshed.displayName || refreshed.email?.split('@')[0] || 'Creator',
+            photoUrl: refreshed.photoURL || '',
+          });
+        } catch (err) {
+          console.error('Profile sync failed:', err);
+        }
+        await refreshBilling();
+        setAuthModalOpen(false);
+        const cb = pendingAfterLoginRef.current;
+        pendingAfterLoginRef.current = null;
+        if (cb) cb();
+      } else {
+        setAuthError(
+          'Your email is still marked as unverified. Click the verification link in your inbox, then press this button again.'
+        );
+      }
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Verification check failed.');
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handlePasswordReset = async (email: string) => {
+    setAuthError(null);
+    try {
+      await sendPasswordResetEmail(auth, email);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to send reset email.');
+    }
+  };
+
   const logout = async () => {
     await signOut(auth);
     setUser(null);
+    setUnverifiedUser(null);
     setAccount(null);
     setIsAdmin(false);
+    setEmailVerified(false);
+    setAuthModalOpen(false);
+  };
+
+  const openPaymentModal = (opts: OpenPaymentModalOptions = {}) => {
+    setPaymentModal({
+      open: true,
+      reason: opts.reason || 'plan_upgrade',
+      planId: opts.planId,
+      planName: opts.planName,
+      priceLabel: opts.priceLabel,
+      creditsLabel: opts.creditsLabel,
+      message: opts.message,
+    });
+  };
+
+  const closePaymentModal = () => {
+    setPaymentModal((prev) => ({ ...prev, open: false }));
+  };
+
+  const requireCreditsOrPromptPayment = (requiredCredits = 1, actionLabel = 'create this campaign'): boolean => {
+    if (!user) {
+      openAuthModal('login');
+      return false;
+    }
+    const balance = account?.creditsBalance ?? 0;
+    if (balance <= 0 || balance < requiredCredits) {
+      openPaymentModal({
+        reason: 'free_finished',
+        message:
+          balance <= 0
+            ? `Your ${account?.plan || 'free'} plan credits are finished (0 remaining). Upgrade via PayPal to ${actionLabel}.`
+            : `This action requires ${requiredCredits} credits, but your balance is ${balance}. Upgrade or add credits with PayPal to continue.`,
+      });
+      return false;
+    }
+    return true;
+  };
+
+  const handleConfirmPayPalPaid = async (opts: {
+    plan?: string;
+    packId?: string;
+    paypalRef?: string;
+  }) => {
+    if (!user) {
+      openAuthModal('login');
+      return;
+    }
+    await apiFetch('/api/billing/checkout', {
+      method: 'POST',
+      body: JSON.stringify({
+        plan: opts.plan,
+        billingCycle: 'monthly',
+        packId: opts.packId,
+        idempotencyKey: opts.paypalRef ? `paypal_${opts.paypalRef}` : undefined,
+      }),
+    });
+    await refreshBilling();
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        unverifiedUser,
         authReady,
         isAdmin,
         account,
@@ -148,14 +430,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         transactions,
         invoices,
         geminiConfigured,
+        emailVerified,
+        consentedMarketing,
+        etbExchangeRate,
         signingIn,
         authError,
         signInWithGoogle,
+        openAuthModal,
+        closeAuthModal,
         logout,
         refreshBilling,
+        openPaymentModal,
+        closePaymentModal,
+        requireCreditsOrPromptPayment,
       }}
     >
       {children}
+      <AuthModal
+        open={authModalOpen}
+        view={authModalView}
+        emailNotice={emailNotice}
+        authError={authError}
+        signingIn={signingIn}
+        onChangeView={(v) => {
+          setAuthError(null);
+          setAuthModalView(v);
+        }}
+        onClose={closeAuthModal}
+        onGoogleSignIn={signInWithGoogle}
+        onEmailSignIn={handleEmailSignIn}
+        onEmailSignUp={handleEmailSignUp}
+        onResendVerification={handleResendVerification}
+        onRecheckVerification={handleRecheckVerification}
+        onPasswordReset={handlePasswordReset}
+        onSignOutUnverified={logout}
+      />
+      <PayPalPaymentModal
+        modal={paymentModal}
+        currentPlan={account?.plan || 'free'}
+        creditsBalance={account?.creditsBalance ?? 0}
+        onClose={closePaymentModal}
+        onConfirmPaid={user ? handleConfirmPayPalPaid : undefined}
+      />
     </AuthContext.Provider>
   );
 }

@@ -1,0 +1,2510 @@
+Paste December 02, 2026 - 12:37AM
+# MASTER PROMPT: PROFESSIONAL PRIVATE ADMIN DASHBOARD
+
+Build a complete, enterprise-level, private Admin Dashboard for ** **.
+
+## 1. IMPORTANT: ADMIN DASHBOARD MUST BE PRIVATE
+
+The Admin Dashboard must be completely separate from the normal user interface.
+
+Requirements:
+- Never display admin navigation, admin buttons, admin links, or admin pages to regular users.
+- Create a separate secure admin login page.
+- Use a protected route such as `/admin`.
+- Only users with authorized administrator roles can access admin pages.
+- Regular users must never access admin data or admin APIs.
+- If a normal user attempts to access `/admin`, deny access and redirect them to an appropriate page.
+- Never rely on hiding frontend elements alone. Enforce permissions on the backend and database.
+- Do not create a public admin registration page.
+- Create the first Super Admin through a secure setup process.
+- Require strong authentication and support two-factor authentication.
+- Automatically expire inactive admin sessions.
+
+## 2. ADMIN DASHBOARD DESIGN
+
+Create a premium, modern, professional dashboard.
+
+Brand colors:
+- Deep Navy: #0B2D6B
+- Sky Blue: #1E90FF
+- Gold: #F4B400
+- Purple: #8A2BE2
+- White: #FFFFFF
+
+Design requirements:
+- Modern dark and light modes.
+- Professional sidebar navigation.
+- Responsive desktop, tablet, and mobile layouts.
+- Interactive charts and analytics.
+- Searchable and filterable data tables.
+- Notifications and activity feeds.
+- Beautiful cards, charts, icons, and status indicators.
+- Collapsible sidebar.
+- Smooth animations and professional transitions.
+
+## 3. ADMIN OVERVIEW DASHBOARD
+
+Display real-time platform statistics:
+
+- Total registered users.
+- Active users.
+- New users today.
+- Total generated websites.
+- Total generated web applications.
+- AI generation requests.
+- Successful generations.
+- Failed generations.
+- Total subscriptions.
+- Active subscriptions.
+- Monthly recurring revenue.
+- Total revenue.
+- Pending payments.
+- AI API usage.
+- Storage usage.
+- Server health.
+- Recent platform activity.
+
+Include:
+- Revenue charts.
+- User growth charts.
+- Website generation charts.
+- Subscription analytics.
+- AI usage charts.
+- Recent registrations.
+- Recent transactions.
+- System alerts.
+
+All statistics must come from real database records, not hardcoded demonstration numbers.
+
+## 4. USER MANAGEMENT
+
+Allow administrators to:
+
+- View all registered users.
+- Search users by name, email, or user ID.
+- View user profiles.
+- View registration dates.
+- View subscription plans.
+- View usage and credit balances.
+- Suspend or reactivate accounts.
+- Ban accounts when necessary.
+- Delete accounts according to the platform's data-retention policy.
+- Review account activity.
+- Reset user access when authorized.
+- Manage user support requests.
+
+Include filters for active, suspended, banned, free, and premium users.
+
+## 5. WEBSITE AND PROJECT MANAGEMENT
+
+Manage all websites and applications created through Site Forge AI.
+
+Features:
+- View all generated projects.
+- Search and filter projects.
+- View project owners.
+- View project creation dates.
+- View deployment status.
+- Review generation failures.
+- Suspend projects that violate platform policies.
+- Restore eligible projects.
+- Review storage usage.
+- Monitor published websites.
+- Review deployment errors.
+- Manage project reports.
+
+## 6. AI ENGINE MANAGEMENT
+
+Create a dedicated AI control center.
+
+Features:
+- Manage connected AI providers.
+- Configure model selection.
+- Manage API credentials securely.
+- Configure model usage limits.
+- Monitor AI requests.
+- Track token consumption.
+- Track generation costs.
+- Monitor failed API requests.
+- View AI provider availability.
+- Configure fallback models.
+- Set rate limits.
+- Configure generation timeouts.
+- Monitor image, text, and code generation services.
+
+Never expose secret API keys in frontend code or normal admin API responses. Store credentials in secure server-side secrets management.
+
+## 7. SUBSCRIPTION AND PAYMENT MANAGEMENT
+
+Manage all platform plans:
+
+- Free Plan.
+- Starter Plan.
+- Professional Plan.
+- Business Plan.
+- Enterprise Plan.
+
+Admin capabilities:
+- Create and edit subscription plans.
+- Set prices.
+- Set AI credit limits.
+- Configure project limits.
+- Configure storage limits.
+- Configure feature access.
+- Activate or deactivate plans.
+- View subscriptions.
+- View payment history.
+- Review failed payments.
+- Manage refunds through authorized payment-provider integrations.
+- Review invoices.
+- Manage promotional codes.
+- Configure discounts.
+
+Support payment providers through properly configured integrations, such as Stripe or other payment gateways available in the target market.
+
+## 8. CREDIT AND USAGE MANAGEMENT
+
+Create a complete credit management system.
+
+Administrators can:
+- View user credit balances.
+- Add credits.
+- Deduct credits with an audit reason.
+- Configure generation costs.
+- Set daily and monthly limits.
+- Review credit transactions.
+- Configure free trial credits.
+- Monitor suspicious usage.
+
+Every credit adjustment must be recorded in an immutable audit log.
+
+## 9. SUPPORT AND COMMUNICATION
+
+Create a customer support center.
+
+Features:
+- View support tickets.
+- Respond to customer inquiries.
+- Assign tickets to support agents.
+- Set ticket priorities.
+- Track unresolved issues.
+- Manage complaints.
+- Create platform announcements.
+- Send authorized email notifications.
+- Manage notification templates.
+
+## 10. ADMIN ROLES AND PERMISSIONS
+
+Implement role-based access control.
+
+Roles:
+
+SUPER ADMIN:
+- Full platform access.
+- Manage administrators.
+- Manage security settings.
+- Configure integrations.
+- Manage billing and platform settings.
+
+ADMIN:
+- Manage users, projects, subscriptions, and support according to permissions.
+
+SUPPORT MANAGER:
+- Manage support tickets and customer communication.
+
+FINANCE MANAGER:
+- View payments, invoices, revenue, and financial reports.
+
+TECHNICAL MANAGER:
+- Monitor AI services, generation failures, deployments, and system health.
+
+SUPPORT AGENT:
+- Access assigned customer support tickets only.
+
+Allow the Super Admin to configure individual permissions.
+
+## 11. SYSTEM SETTINGS
+
+Create settings for:
+
+- Platform name and logo.
+- Brand colors.
+- Website maintenance mode.
+- Registration settings.
+- Email configuration.
+- Authentication settings.
+- AI provider settings.
+- Payment integrations.
+- Subscription configuration.
+- Credit configuration.
+- Storage configuration.
+- Notification settings.
+- API integrations.
+- Security policies.
+- Backup settings.
+
+## 12. SECURITY AND AUDIT LOGS
+
+Implement enterprise-grade security:
+
+- Secure administrator authentication.
+- Role-based access control.
+- Server-side authorization.
+- Two-factor authentication.
+- Session management.
+- Login attempt monitoring.
+- Rate limiting.
+- CSRF protection where applicable.
+- Secure password hashing.
+- Input validation.
+- Protection against SQL injection and XSS.
+- Secure secret storage.
+- Audit logging.
+
+Record:
+- Administrator login and logout.
+- Failed login attempts.
+- User account changes.
+- Payment and subscription changes.
+- Credit adjustments.
+- Configuration changes.
+- Permission changes.
+- Important administrative actions.
+
+Include timestamps, administrator IDs, action descriptions, and relevant record IDs.
+
+## 13. REPORTS AND ANALYTICS
+
+Create downloadable reports:
+
+- User growth reports.
+- Revenue reports.
+- Subscription reports.
+- AI usage reports.
+- Website generation reports.
+- Payment reports.
+- Credit usage reports.
+- System performance reports.
+
+Support CSV and PDF exports with permission checks.
+
+## 14. TECHNICAL IMPLEMENTATION
+
+Build the Admin Dashboard as a real full-stack application.
+
+Requirements:
+- Connect to the existing Site Forge AI database.
+- Reuse the existing user authentication system securely.
+- Implement a separate admin authorization layer.
+- Create protected backend API endpoints.
+- Implement role-based permissions.
+- Use real database records.
+- Add pagination, filtering, sorting, and search.
+- Implement secure file handling.
+- Add error handling and activity logging.
+- Include automated tests for access control.
+- Ensure mobile responsiveness.
+- Do not create fake statistics or nonfunctional buttons.
+
+Suggested technology:
+- Frontend: Next.js, React, TypeScript, Tailwind CSS.
+- Backend: Next.js server APIs or Node.js.
+- Database: PostgreSQL.
+- ORM: Prisma.
+- Authentication: Secure session-based authentication.
+- Charts: Recharts.
+- Background processing: Redis and job workers where needed.
+
+## 15. FINAL REQUIREMENT
+
+Build a fully functional, private administration system, not just a dashboard design.
+
+The normal Site Forge AI user experience must remain separate and clean. Regular users must never see the Admin Dashboard or its navigation.
+
+Only verified administrators with the correct permissions can access administrative pages and operations.
+
+Connect every dashboard feature to the real backend and database. Test permissions from both the frontend and backend before considering the system complete.
+
+
+add this payment getway 
+add this single button
+<div>
+<style>.pp-E5UA4KSL9FVFU{text-align:center;border:none;border-radius:0.25rem;min-width:11.625rem;padding:0 2rem;height:2.625rem;font-weight:bold;background-color:#FFD140;color:#000000;font-family:"Helvetica Neue",Arial,sans-serif;font-size:1rem;line-height:1.25rem;cursor:pointer;}</style>
+<form action="https://www.paypal.com/ncp/payment/E5UA4KSL9FVFU" method="post" target="_blank" style="display:inline-grid;justify-items:center;align-content:start;gap:0.5rem;">
+<input class="pp-E5UA4KSL9FVFU" type="submit" value="Buy Now" />
+<img src=https://www.paypalobjects.com/images/Debit_Credit.svg alt="cards" />
+<section style="font-size: 0.75rem;"> Powered by <img src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg" alt="paypal" style="height:0.875rem;vertical-align:middle;"/></section>
+</form>
+</div>
+
+
+
+# MASTER PROMPT: MAKE MY EXISTING WEBSITE RESPONSIVE ON ALL DEVICES AND BROWSERS
+
+Upgrade my existing website and application to work professionally on **all screen sizes, devices, operating systems, and major web browsers**.
+
+## 1. IMPORTANT: PRESERVE MY EXISTING PROJECT
+- Do not create a new website from scratch.
+- Do not delete or replace existing pages, features, modules, database, backend, APIs, or integrations.
+- Preserve my existing design, logo, colors, content, and branding.
+- Improve and optimize the existing code.
+- Keep all existing functionality working.
+- Fix compatibility issues without breaking existing features.
+
+## 2. RESPONSIVE DEVICE SUPPORT
+
+Make the entire website automatically adjust to:
+
+- Small mobile phones (320px and above).
+- Standard smartphones.
+- Large smartphones.
+- Tablets (portrait and landscape).
+- iPads and Android tablets.
+- Laptops (including 13", 14", 15", and 17").
+- Desktop computers.
+- Large monitors and 4K screens.
+- Touchscreen devices.
+- Foldable phones.
+
+Use responsive layouts and flexible sizing. Avoid horizontal scrolling unless required for specific data tables.
+
+## 3. BROWSER COMPATIBILITY
+
+Test and optimize the website for:
+
+- Google Chrome.
+- Microsoft Edge.
+- Mozilla Firefox.
+- Apple Safari.
+- Opera.
+- Samsung Internet.
+- Brave.
+- Other modern Chromium-based browsers.
+
+Support current stable browser versions and gracefully handle older browsers where practical.
+
+## 4. RESPONSIVE DESIGN REQUIREMENTS
+
+- Automatically resize images, banners, logos, videos, and icons.
+- Responsive navigation menu with mobile hamburger menu.
+- Desktop navigation should remain professional.
+- Automatically adjust font sizes, spacing, margins, and padding.
+- Responsive cards, forms, tables, dashboards, and charts.
+- Mobile-friendly login and registration pages.
+- Responsive admin panel.
+- Responsive buttons and input fields.
+- Touch-friendly controls.
+- No overlapping text or elements.
+- No cut-off content.
+- No broken layouts.
+- No unnecessary empty spaces.
+- Use CSS Grid, Flexbox, and responsive media queries.
+- Support portrait and landscape orientation.
+
+## 5. RESPONSIVE ADMIN DASHBOARD
+
+Make all admin features usable on mobile, tablet, laptop, and desktop.
+
+- Responsive sidebar that collapses on mobile.
+- Dashboard cards that automatically rearrange.
+- Responsive reports and analytics.
+- Mobile-friendly tables with horizontal scrolling or card views.
+- Responsive upload forms.
+- Responsive advertisement management.
+- Responsive user management.
+- Responsive settings and configuration pages.
+
+## 6. PERFORMANCE OPTIMIZATION
+
+- Optimize images and media.
+- Lazy-load images and videos where appropriate.
+- Reduce unnecessary JavaScript and CSS.
+- Minimize loading time.
+- Avoid layout shifts.
+- Optimize fonts.
+- Use caching where appropriate.
+- Keep the website fast on slower internet connections.
+- Do not sacrifice security or functionality for speed.
+
+## 7. ACCESSIBILITY
+
+- Support keyboard navigation.
+- Add visible focus indicators.
+- Use readable font sizes.
+- Maintain sufficient color contrast.
+- Add labels to forms and buttons.
+- Add alternative text to meaningful images.
+- Support screen readers.
+- Respect reduced-motion settings.
+- Make interactive elements accessible.
+
+## 8. TECHNICAL IMPLEMENTATION
+
+Inspect my existing project and use its current technology stack.
+
+If the project uses HTML, CSS, and JavaScript, improve the existing files.
+
+If it uses React, Angular, TypeScript, or another framework, follow the existing architecture.
+
+Implement:
+- Responsive CSS.
+- Mobile-first design.
+- Appropriate viewport meta tag.
+- Flexible image sizing.
+- Responsive breakpoints.
+- Browser-compatible JavaScript.
+- Proper error handling.
+- Responsive forms and navigation.
+- Cross-browser CSS fallbacks where necessary.
+
+Suggested breakpoints:
+- 320–480px: Small mobile.
+- 481–767px: Large mobile.
+- 768–1023px: Tablet.
+- 1024–1279px: Small laptop.
+- 1280–1535px: Desktop.
+- 1536px and above: Large desktop.
+
+These breakpoints are guidelines. Use flexible layouts rather than relying only on fixed widths.
+
+## 9. TESTING AND QUALITY CONTROL
+
+After implementation:
+
+1. Test every page on mobile, tablet, laptop, and desktop layouts.
+2. Test portrait and landscape orientations.
+3. Test navigation menus and all buttons.
+4. Test registration, login, forms, and checkout.
+5. Test admin dashboard functionality.
+6. Test image and video display.
+7. Test all existing backend and database integrations.
+8. Check Chrome, Edge, Firefox, Safari, and Opera.
+9. Fix console errors and layout problems.
+10. Confirm that existing features still work.
+
+Create a responsive testing report listing:
+- Device sizes tested.
+- Browsers tested.
+- Problems discovered.
+- Problems fixed.
+- Remaining compatibility limitations.
+
+## 10. FINAL REQUIREMENT
+
+My website must have one shared codebase that automatically adapts to different devices and browsers.
+
+Do not create separate websites for mobile and desktop.
+
+The website must remain fully functional, professional, secure, fast, and easy to use.
+
+**First inspect my complete existing project, identify all responsive and browser compatibility problems, and then implement the improvements directly in the existing project. Do not only give me recommendations or sample code.**
+
+# MASTER PROMPT: PROFESSIONAL ADVERTISING MANAGEMENT, BOOKING & REVENUE SYSTEM
+
+## PROJECT OBJECTIVE
+
+Upgrade my existing website and mobile application by integrating a complete, professional, production-ready Advertisement Management and Advertising Revenue System.
+
+The system must allow me (Super Admin) to sell advertising space, receive payments, manage advertising campaigns, upload images and videos, control advertising positions, and earn revenue.
+
+IMPORTANT:
+Do not create a separate website.
+Do not remove or damage my existing website, app, database, backend, login, user accounts, or existing features.
+
+Integrate everything into my existing application.
+
+Primary currency: USD ($).
+Additional currency support: ETB (Ethiopian Birr), configurable by Super Admin.
+Default pricing currency: USD.
+
+# 1. ADVERTISING BUSINESS MODELS
+
+Support four advertising payment models:
+
+A. DAILY ADVERTISING
+- 1 day
+- 2 days
+- 3 days
+- 5 days
+- 7 days
+
+B. WEEKLY ADVERTISING
+- 1 week
+- 2 weeks
+- 3 weeks
+- 4 weeks
+
+C. MONTHLY ADVERTISING
+- 1 month
+- 2 months
+- 3 months
+- 6 months
+- 12 months
+
+D. CPM ADVERTISING
+Charge advertisers based on every 1,000 valid ad impressions.
+
+Allow the administrator to configure CPM prices, minimum orders, maximum budgets, and campaign limits.
+
+# 2. INITIAL ADVERTISING PRICE CONFIGURATION
+
+Use these suggested introductory prices. All prices must be editable from the Admin Dashboard.
+
+WEBSITE ADVERTISING:
+
+Top header banner:
+- Daily: $3
+- Weekly: $15
+- Monthly: $50
+
+Left sidebar:
+- Daily: $1.50
+- Weekly: $7
+- Monthly: $25
+
+Right sidebar:
+- Daily: $1.50
+- Weekly: $7
+- Monthly: $25
+
+Homepage premium banner:
+- Daily: $5
+- Weekly: $25
+- Monthly: $80
+
+Middle content advertisement:
+- Daily: $2
+- Weekly: $10
+- Monthly: $35
+
+Footer banner:
+- Daily: $1.50
+- Weekly: $7
+- Monthly: $25
+
+Pop-up advertisement:
+- Daily: $4
+- Weekly: $20
+- Monthly: $60
+
+VIDEO ADVERTISEMENT:
+- Daily: $5
+- Weekly: $30
+- Monthly: $100
+
+MOBILE APPLICATION ADVERTISING:
+
+- Mobile top banner: $3/day, $15/week, $50/month.
+- Mobile bottom banner: $2/day, $10/week, $35/month.
+- Mobile in-feed advertisement: $3/day, $15/week, $50/month.
+- Full-screen video advertisement: $5/day, $30/week, $100/month.
+
+CPM STARTING PRICES:
+- Standard banner: $2 per 1,000 valid impressions.
+- Premium homepage banner: $5 per 1,000 valid impressions.
+- Video advertisement: $8 per 1,000 valid impressions.
+
+IMPORTANT:
+These are starting prices, not guaranteed market rates. The Super Admin can change every price.
+
+# 3. ADVERTISER CUSTOMER PORTAL
+
+Create a dedicated Advertiser Dashboard.
+
+Advertisers must be able to:
+
+- Register and log in.
+- Create an advertiser profile.
+- Upload their company logo.
+- Add company name and contact details.
+- Create advertising campaigns.
+- Upload images, banners, GIFs, and videos.
+- Select website or mobile app placements.
+- Select advertising duration.
+- Select CPM or fixed-duration pricing.
+- Preview advertisements.
+- Calculate prices automatically.
+- Pay for campaigns.
+- Track payment status.
+- View campaign statistics.
+- Renew advertisements.
+- Pause campaigns where permitted.
+- Download invoices and receipts.
+- Contact the advertising administrator.
+
+Allow campaigns to remain pending until payment verification and administrator approval.
+
+# 4. ADVERTISEMENT PLACEMENTS
+
+Create the following advertising locations:
+
+WEBSITE:
+1. Top header banner.
+2. Homepage hero banner.
+3. Homepage promotional sections.
+4. Left sidebar.
+5. Right sidebar.
+6. Between articles.
+7. Between products.
+8. Category pages.
+9. Search results pages.
+10. Footer banner.
+11. Pop-up advertising.
+12. Floating advertisements.
+
+MOBILE APP:
+1. Top banner.
+2. Bottom banner.
+3. In-feed advertising.
+4. Full-screen advertising.
+5. Video advertising.
+6. Sponsored content.
+
+Allow administrators to create additional placements in the future.
+
+# 5. ADVERTISEMENT MEDIA UPLOAD
+
+Support:
+- JPG
+- JPEG
+- PNG
+- WEBP
+- GIF
+- MP4
+- WEBM
+
+Features:
+- Drag-and-drop uploads.
+- Multiple file uploads.
+- Image preview.
+- Video preview.
+- Media optimization.
+- Upload progress.
+- File size validation.
+- Automatic thumbnail generation.
+- Secure cloud storage.
+
+# 6. AUTOMATIC ADVERTISING PRICE CALCULATOR
+
+Build an automatic price calculation engine.
+
+Example:
+
+If an advertiser selects:
+- Placement: Homepage premium banner.
+- Duration: 30 days.
+- Price: $80/month.
+
+Display:
+Campaign price: $80
+Taxes: Configurable
+Discount: $0
+Total payable: $80
+
+For CPM:
+
+Formula:
+Total Cost = (Valid Impressions / 1000) × CPM Rate.
+
+Example:
+100,000 impressions × $5 CPM = $500.
+
+For daily, weekly, and monthly campaigns:
+Calculate the total based on the selected duration and administrator-configured price.
+
+Support coupon codes, discounts, promotional offers, and negotiated advertising prices.
+
+Never charge users twice for the same payment.
+
+# 7. PAYMENT GATEWAY INTEGRATION
+
+Prepare secure payment integration for:
+
+- PayPal.
+- Stripe, where supported.
+- Telebirr.
+- CBE Birr.
+- Bank transfer.
+- Other payment providers added by the administrator.
+
+Payment features:
+- Automatic payment verification through provider APIs and verified webhooks.
+- Payment reference numbers.
+- Transaction history.
+- Refund management.
+- Failed payment handling.
+- Payment receipts.
+- Currency settings.
+- Exchange rate configuration.
+- Payment reconciliation.
+
+IMPORTANT:
+Do not mark a payment as successful just because the frontend displays a success message.
+
+Only trusted backend verification or authorized manual administrator confirmation can confirm payment.
+
+Keep API secrets in backend environment variables.
+
+Do not assume that every payment provider supports every currency or country.
+
+# 8. ADVERTISEMENT APPROVAL SYSTEM
+
+Create these campaign statuses:
+
+- Draft
+- Pending Payment
+- Paid
+- Pending Approval
+- Approved
+- Scheduled
+- Active
+- Paused
+- Rejected
+- Completed
+- Expired
+- Cancelled
+- Refunded
+
+The Super Admin must be able to approve, reject, pause, activate, or cancel campaigns.
+
+Automatically activate approved campaigns when their scheduled start time arrives.
+
+Automatically expire campaigns when their end time is reached.
+
+# 9. CPM IMPRESSION MANAGEMENT
+
+Implement a reliable impression tracking system.
+
+Count impressions only when the advertisement meets the configured visibility and validity requirements.
+
+Features:
+- Valid impression counting.
+- Duplicate event protection.
+- Bot and suspicious traffic filtering.
+- Rate limiting.
+- Click tracking.
+- Invalid traffic detection.
+- Daily impression limits.
+- CPM budget limits.
+- Campaign budget monitoring.
+
+When the CPM budget is exhausted, automatically pause the campaign.
+
+Do not promise advertisers a specific number of impressions unless the platform can reasonably deliver them.
+
+# 10. ADVERTISEMENT ANALYTICS
+
+Create detailed advertiser and administrator reports.
+
+Track:
+- Total impressions.
+- Unique reach where measurable.
+- Total clicks.
+- Click-through rate.
+- CPM.
+- Video starts.
+- Video completion rate.
+- Campaign spending.
+- Remaining budget.
+- Daily campaign performance.
+- Weekly performance.
+- Monthly performance.
+- Device performance.
+- Placement performance.
+
+Create charts and downloadable CSV/PDF reports.
+
+# 11. SUPER ADMIN DASHBOARD
+
+Create a central advertising management dashboard.
+
+Dashboard summary cards:
+- Total advertising revenue.
+- Today's revenue.
+- Weekly revenue.
+- Monthly revenue.
+- Total active campaigns.
+- Pending campaigns.
+- Total advertisers.
+- Total impressions.
+- Total clicks.
+- Outstanding payments.
+- Expired campaigns.
+
+Admin controls:
+- Upload advertisements.
+- Manage placements.
+- Manage advertisers.
+- Set advertising prices.
+- Set CPM rates.
+- Configure payment gateways.
+- Approve advertisements.
+- Manage discounts.
+- Issue invoices.
+- Manage refunds.
+- View advertising analytics.
+- Manage platform commissions.
+- Configure taxes.
+- Export reports.
+
+# 12. ADVERTISEMENT ROTATION
+
+Allow multiple advertisers to purchase the same placement.
+
+Implement:
+- Equal rotation.
+- Priority rotation.
+- Weighted rotation.
+- Campaign scheduling.
+- Frequency capping.
+- Campaign targeting.
+- Automatic replacement of expired advertisements.
+
+Paid campaigns must receive the placement and delivery conditions purchased.
+
+Do not allow one advertiser to occupy a shared placement indefinitely unless the campaign explicitly purchases exclusive placement.
+
+# 13. ADVERTISEMENT SECURITY AND PRIVACY
+
+Implement:
+- Role-based access control.
+- Secure file uploads.
+- File type verification.
+- Malware scanning where available.
+- Secure API endpoints.
+- Input validation.
+- Rate limiting.
+- Fraud detection.
+- Audit logs.
+- Privacy-compliant tracking.
+- Consent management where legally required.
+
+Protect customer information and advertiser payment details.
+
+# 14. DATABASE STRUCTURE
+
+Create the following database entities:
+
+users
+advertisers
+advertiser_profiles
+advertisements
+advertisement_media
+advertisement_placements
+advertisement_campaigns
+advertisement_pricing
+advertisement_orders
+advertisement_payments
+advertisement_invoices
+advertisement_refunds
+advertisement_impressions
+advertisement_clicks
+advertisement_analytics
+advertisement_coupons
+advertisement_networks
+advertisement_settings
+advertisement_audit_logs
+
+Implement appropriate foreign keys, indexes, constraints, and transaction handling.
+
+Store large media files in secure object storage, not directly in database records.
+
+# 15. NOTIFICATIONS
+
+Send notifications for:
+
+- Campaign successfully submitted.
+- Payment received.
+- Payment failed.
+- Campaign approved.
+- Campaign rejected.
+- Campaign activated.
+- Campaign expiring soon.
+- Campaign expired.
+- CPM budget nearly exhausted.
+- CPM budget exhausted.
+- Invoice generated.
+- Refund processed.
+
+Support email, in-app notifications, and push notifications where configured.
+
+# 16. GOOGLE ADVERTISING NETWORKS
+
+Prepare optional integration with:
+
+- Google AdSense for website advertising.
+- Google Ad Manager for advanced advertising inventory.
+- Google AdMob for mobile applications.
+
+Allow the Super Admin to configure advertising IDs and placements.
+
+Keep my own paid advertisements separate from external network advertisements.
+
+Do not claim approval or access to any external advertising network without actual provider authorization.
+
+# 17. DESIGN AND USER EXPERIENCE
+
+Use a modern, professional, responsive design.
+
+Create:
+- Advertiser landing page.
+- Advertising pricing page.
+- Advertiser registration.
+- Advertiser dashboard.
+- Campaign creation wizard.
+- Media upload interface.
+- Payment page.
+- Invoice page.
+- Campaign analytics.
+- Admin advertisement dashboard.
+
+Support desktop, tablet, Android, and iOS layouts.
+
+# 18. TECHNICAL IMPLEMENTATION
+
+Inspect my existing technology stack first.
+
+Reuse my current:
+- Frontend.
+- Backend.
+- Database.
+- Authentication.
+- File storage.
+- Hosting.
+- Payment integration.
+
+Do not introduce unnecessary duplicate systems.
+
+Implement secure APIs, database migrations, validation, logging, and automated tests.
+
+If the project uses React, preserve its existing architecture. If it uses plain HTML, CSS, and JavaScript, integrate with the existing structure.
+
+# 19. FINAL TESTING REQUIREMENTS
+
+Test the complete advertiser workflow:
+
+1. Advertiser registers.
+2. Advertiser logs in.
+3. Advertiser chooses an advertisement placement.
+4. Advertiser uploads an image or video.
+5. Advertiser selects daily, weekly, monthly, or CPM pricing.
+6. System calculates the total price.
+7. Advertiser completes payment.
+8. Backend verifies payment.
+9. Administrator approves the campaign.
+10. Advertisement appears in the correct website or app placement.
+11. System tracks impressions and clicks.
+12. Advertiser views campaign statistics.
+13. Campaign expires automatically.
+14. Admin can download financial reports.
+
+Also test payment failures, duplicate webhooks, expired campaigns, invalid uploads, insufficient CPM budgets, and unauthorized access.
+
+# 20. DELIVERY REQUIREMENTS
+
+Deliver a complete working advertising business system.
+
+Do not deliver only a visual prototype.
+
+Do not use fake payment buttons, fake analytics, simulated campaign activation, or nonfunctional upload interfaces.
+
+Connect every feature to the actual backend and database.
+
+Preserve my existing website and application functionality.
+
+Provide:
+- Database migrations.
+- Backend APIs.
+- Frontend components.
+- Admin dashboard.
+- Advertiser dashboard.
+- Payment integration documentation.
+- Environment variable configuration.
+- Deployment instructions.
+- Testing results.
+
+Build this as a real commercial advertising platform that allows my business to earn revenue by selling advertising space on my website and mobile application.
+
+
+# MASTER PROMPT: ADVANCED ADVERTISEMENT MANAGEMENT SYSTEM
+
+Upgrade my existing website and mobile application by adding a complete, professional, dynamic Advertisement Management System (Ad Manager).
+
+IMPORTANT:
+- Do not redesign, delete, or damage my existing website or application.
+- Integrate this system into my existing frontend, backend, database, authentication, and Admin Dashboard.
+- All advertising features must work in real time.
+- The Super Admin must control all advertisements without editing source code.
+
+## 1. ADMIN ADVERTISEMENT DASHBOARD
+
+Create a professional Advertisement Management section inside the Admin Dashboard.
+
+Admin features:
+- Create new advertisements.
+- Upload advertising images.
+- Upload advertising videos.
+- Upload GIF advertisements.
+- Upload multiple images and videos.
+- Add advertisement title and description.
+- Add advertiser/company name.
+- Add advertiser website URL.
+- Add clickable advertisement links.
+- Add contact information.
+- Set advertisement start and expiration dates.
+- Activate, deactivate, pause, or delete advertisements.
+- Edit existing advertisements.
+- Preview advertisements before publishing.
+- Select where advertisements appear.
+- Set advertisement display frequency.
+- Set advertising priority.
+- Schedule advertisements automatically.
+- Display advertisements immediately after approval.
+
+## 2. ADVERTISEMENT POSITIONS
+
+Allow the administrator to select different advertising positions throughout the website and application.
+
+Create the following placements:
+
+A. TOP HEADER ADVERTISEMENT
+- Above the website navigation bar.
+- Full-width promotional banner.
+- Image and video advertisements.
+
+B. LEFT SIDEBAR ADVERTISEMENT
+- Display advertisements on the left side of the website.
+- Support vertical banners.
+- Support images and videos.
+
+C. RIGHT SIDEBAR ADVERTISEMENT
+- Display advertisements on the right side.
+- Support vertical promotional banners.
+
+D. HOMEPAGE ADVERTISEMENT
+- Display advertisements on the homepage.
+- Between homepage sections.
+- Above and below featured content.
+
+E. MIDDLE CONTENT ADVERTISEMENT
+- Display advertisements between articles, products, posts, or other content.
+- Automatically adjust to the page layout.
+
+F. BOTTOM FOOTER ADVERTISEMENT
+- Display advertisements above the website footer.
+- Support horizontal banners and videos.
+
+G. POP-UP ADVERTISEMENT
+- Display promotional advertisements in a pop-up window.
+- Allow users to close the advertisement.
+- Configure delay before showing.
+- Set frequency limits so users are not disturbed.
+
+H. FLOATING ADVERTISEMENT
+- Display a small floating advertisement on the left or right side.
+- Allow users to close or minimize it.
+
+I. MOBILE APPLICATION ADVERTISEMENTS
+- Top mobile banner.
+- Bottom mobile banner.
+- Between mobile content sections.
+- Full-screen promotional advertisement.
+- In-app video advertisements.
+
+J. CATEGORY-SPECIFIC ADVERTISEMENTS
+- Display advertisements only in selected categories, pages, or sections.
+
+## 3. ADVERTISEMENT FORMATS
+
+Support:
+- JPG
+- JPEG
+- PNG
+- WEBP
+- GIF
+- MP4
+- WEBM
+
+Support horizontal, vertical, square, and responsive advertisements.
+
+Allow the administrator to upload advertisements from a computer, phone, or tablet.
+
+Automatically optimize images and videos for fast loading without unnecessarily reducing quality.
+
+## 4. ADVERTISEMENT DISPLAY SETTINGS
+
+Give administrators complete control over:
+
+- Advertisement width and height.
+- Advertisement position.
+- Desktop display.
+- Tablet display.
+- Mobile display.
+- Image fitting (contain or cover).
+- Video autoplay settings.
+- Muted video playback.
+- Clickable or non-clickable advertisements.
+- Advertisement rotation.
+- Display duration.
+- Start and end dates.
+- Target pages.
+- Target categories.
+- Country and language targeting, where supported.
+- Advertisement priority.
+- Maximum impressions per user.
+- Frequency capping.
+
+Allow multiple advertisements to rotate automatically in the same placement.
+
+## 5. ADVERTISEMENT ANALYTICS
+
+Create a real-time advertising analytics dashboard.
+
+Track:
+- Total advertisements.
+- Active advertisements.
+- Paused advertisements.
+- Expired advertisements.
+- Total impressions.
+- Unique impressions where measurable.
+- Total clicks.
+- Click-through rate (CTR).
+- Video views.
+- Video completion rate.
+- Advertisement performance.
+- Performance by placement.
+- Performance by device.
+- Daily, weekly, monthly, and yearly statistics.
+
+Create charts and downloadable reports.
+
+## 6. ADVERTISEMENT MANAGEMENT TABLE
+
+Create a professional table with these columns:
+
+- Advertisement ID
+- Advertisement Name
+- Preview
+- Media Type
+- Advertiser
+- Placement
+- Start Date
+- Expiration Date
+- Impressions
+- Clicks
+- Status
+- Actions
+
+Actions:
+Edit | Preview | Activate | Pause | Delete | Statistics
+
+## 7. EXTERNAL AD NETWORK INTEGRATION
+
+Prepare the platform for integration with:
+- Google AdSense (website advertisements).
+- Google Ad Manager.
+- Google AdMob (mobile application advertisements).
+- Other third-party advertising networks.
+
+Allow the Super Admin to configure advertising network IDs and placement settings securely.
+
+Support both:
+1. My own advertisements uploaded through the Admin Dashboard.
+2. External advertisements delivered through approved advertising networks.
+
+Never display test advertisements in production unless explicitly enabled by the administrator.
+
+## 8. ADVERTISER MANAGEMENT
+
+Create an advertiser management module.
+
+Allow administrators to:
+- Register advertisers.
+- Add advertiser profiles.
+- Upload advertiser logos.
+- Add advertiser contact details.
+- Assign advertisements to advertisers.
+- Set campaign budgets.
+- Set campaign start and expiration dates.
+- Track advertiser campaign performance.
+- Manage paid and unpaid advertising campaigns.
+
+Prepare optional self-service advertiser accounts for future development.
+
+## 9. DATABASE AND BACKEND
+
+Create the necessary database tables and backend APIs.
+
+Suggested database entities:
+- advertisements
+- advertisement_media
+- advertisement_placements
+- advertisement_campaigns
+- advertisers
+- advertisement_impressions
+- advertisement_clicks
+- advertisement_analytics
+- advertisement_settings
+- advertisement_networks
+
+Use secure file storage for uploaded images and videos.
+
+Store media URLs and metadata in the database.
+
+Implement:
+- Secure upload validation.
+- File size restrictions.
+- File type validation.
+- Role-based permissions.
+- Authentication.
+- Database backup.
+- Error handling.
+- Audit logs.
+- Secure deletion.
+
+Do not store large video files directly inside database records.
+
+## 10. AUTOMATIC ADVERTISEMENT DISPLAY
+
+When the administrator publishes an advertisement:
+
+1. Save the advertisement in the database.
+2. Upload and store its media securely.
+3. Activate the selected placement.
+4. Display it automatically in the selected website or app position.
+5. Record impressions and clicks.
+6. Stop displaying it automatically when it expires or is deactivated.
+
+All changes must synchronize across supported devices.
+
+## 11. USER EXPERIENCE
+
+- Make advertisements responsive.
+- Do not cover important website content.
+- Provide visible close buttons for dismissible advertisements.
+- Do not repeatedly show the same pop-up.
+- Avoid excessive advertising.
+- Ensure advertisements do not significantly slow down the website.
+- Clearly distinguish sponsored content from normal content.
+- Respect user privacy and applicable advertising policies.
+- Do not use deceptive close buttons or automatic redirects.
+
+## 12. SECURITY
+
+Only authorized administrators can upload, modify, publish, and delete advertisements.
+
+Implement:
+- Super Admin permissions.
+- Admin permissions.
+- Advertiser permissions where enabled.
+- File scanning and upload security.
+- Protected storage.
+- Secure API endpoints.
+- CSRF protection where applicable.
+- Rate limiting.
+- Input validation.
+- XSS protection.
+
+Never expose private advertising network credentials or API secrets in frontend JavaScript.
+
+## 13. DESIGN
+
+Use a modern, professional advertising management interface.
+
+Include:
+- Dashboard summary cards.
+- Advertisement preview gallery.
+- Upload media interface.
+- Drag-and-drop upload.
+- Advertisement placement selector.
+- Responsive preview for desktop, tablet, and mobile.
+- Analytics charts.
+- Campaign management.
+- Professional tables and filters.
+
+## 14. FINAL IMPLEMENTATION REQUIREMENTS
+
+Integrate this advertising system into my EXISTING website and application.
+
+Do not build a separate website or separate Admin Dashboard.
+
+Do not use fake buttons, fake analytics, or nonfunctional upload forms.
+
+Connect every feature to the actual backend and database.
+
+Use my existing technology stack and preserve all existing functionality.
+
+If a required backend or storage service is missing, implement it or clearly identify the configuration needed.
+
+Test the complete workflow:
+
+1. Admin logs in.
+2. Admin uploads an image or video.
+3. Admin creates an advertisement.
+4. Admin selects left, right, top, bottom, homepage, or other placement.
+5. Admin publishes the advertisement.
+6. Advertisement appears in the correct position.
+7. Visitors can view and click the advertisement.
+8. Analytics record impressions and clicks.
+9. Admin can edit, pause, or delete the advertisement.
+10. Expired advertisements automatically stop displaying.
+
+Deliver a fully functional, production-ready Advertisement Management System for my existing website and mobile application.
+
+Build Admin Advertisement Manager.
+
+
+Build advertiser registration and dashboard.
+
+
+Build advertising positions and media uploads.
+
+
+Build pricing and automatic calculations.
+
+
+Connect payment gateways.
+
+
+Implement campaign tracking and analytics.
+
+
+Test and deploy the complete system.
+
+
+# BUILD A COMPLETE PROFESSIONAL SEO PLATFORM
+
+Upgrade my AI Website & App Builder with a powerful, production-ready, all-in-one SEO and App Store Optimization (ASO) system.
+
+## 1. Main Objective
+
+Create an intelligent SEO platform that automatically optimizes websites and supports SEO management for all website categories, web applications, and mobile applications.
+
+The system must help users:
+- Improve search engine visibility.
+- Discover valuable keywords.
+- Optimize website content.
+- Improve technical SEO.
+- Monitor Google search performance.
+- Analyze competitors.
+- Build quality backlinks.
+- Improve local search visibility.
+- Optimize mobile applications for app stores.
+- Monitor SEO performance and generate reports.
+
+## 2. Complete SEO Modules
+
+Build these modules:
+
+1. On-Page SEO Manager
+2. Technical SEO Manager
+3. Off-Page SEO Manager
+4. Local SEO Manager
+5. E-commerce SEO Manager
+6. Content SEO Manager
+7. Image SEO Manager
+8. Video SEO Manager
+9. International SEO Manager
+10. Programmatic SEO Manager
+11. AI Search Optimization (GEO)
+12. Enterprise SEO Manager
+13. Competitor SEO Analysis
+14. Voice Search Optimization
+15. Mobile SEO Manager
+16. App Store Optimization (ASO)
+
+## 3. AI-Powered SEO Tools
+
+Include:
+- AI keyword research.
+- AI keyword clustering.
+- AI meta title generator.
+- AI meta description generator.
+- AI blog writer.
+- AI SEO content optimizer.
+- AI heading generator.
+- AI FAQ generator.
+- AI image alt-text generator.
+- AI URL slug generator.
+- AI internal linking suggestions.
+- AI schema markup generator.
+- AI content gap analysis.
+- AI competitor analysis.
+- AI SEO recommendations.
+- AI content readability checker.
+- AI duplicate content detection.
+- AI search intent analysis.
+
+## 4. Technical SEO Tools
+
+Implement:
+- XML sitemap generation.
+- Robots.txt management.
+- Canonical URL management.
+- Redirect management (301 and 302).
+- HTTPS checking.
+- Broken link detection.
+- Crawl error detection.
+- Indexability checker.
+- Mobile-friendly testing.
+- Core Web Vitals monitoring.
+- Structured data validation.
+- JavaScript SEO checks.
+- Duplicate page detection.
+- Pagination SEO.
+- Breadcrumb SEO.
+- Image optimization.
+- Page loading performance analysis.
+
+## 5. Google Integrations
+
+Provide secure, user-authorized integrations for:
+- Google Search Console.
+- Google Analytics 4.
+- Google PageSpeed Insights.
+- Google Business Profile where supported.
+- Google Merchant Center where applicable.
+- Google Play Console for supported app workflows.
+
+Never pretend an integration is connected without valid authorization and successful API access.
+
+## 6. App Store Optimization
+
+Create dedicated tools for Google Play and Apple App Store.
+
+Features:
+- App title optimization.
+- App description optimization.
+- App keyword research.
+- App icon recommendations.
+- Screenshot optimization.
+- App preview optimization.
+- Localization.
+- Ratings and reviews monitoring where data is available.
+- App listing analysis.
+- Competitor app research.
+- Store listing conversion recommendations.
+- Deep linking support.
+
+## 7. SEO Analytics Dashboard
+
+Display:
+- Total organic traffic.
+- Organic clicks.
+- Search impressions.
+- Average ranking position.
+- Click-through rate.
+- Indexed pages.
+- SEO health score.
+- Keyword ranking changes.
+- Backlink growth.
+- Website performance.
+- Top-performing pages.
+- SEO errors.
+- Improvement opportunities.
+
+Show interactive charts, filters, date ranges, and downloadable reports.
+
+Clearly distinguish measured data from estimates.
+
+## 8. Automatic SEO for Website Builder
+
+Whenever a user generates a new website, automatically:
+
+1. Analyze the website category.
+2. Understand its target audience.
+3. Research relevant keywords.
+4. Generate SEO-friendly page titles.
+5. Generate meta descriptions.
+6. Create clean URLs.
+7. Add semantic heading structures.
+8. Generate XML sitemap.
+9. Configure robots.txt.
+10. Add canonical URLs.
+11. Generate appropriate structured data.
+12. Optimize image alt text.
+13. Configure social sharing metadata.
+14. Check mobile responsiveness.
+15. Analyze page performance.
+16. Generate internal linking recommendations.
+17. Prepare the website for search engine indexing.
+
+Users must be able to review and edit generated SEO settings.
+
+## 9. Website Categories
+
+Support SEO configurations for:
+- Business websites.
+- Online stores.
+- Blogs.
+- News websites.
+- Portfolio websites.
+- Education websites.
+- Medical websites.
+- Real estate platforms.
+- Rental platforms.
+- Travel websites.
+- Restaurant websites.
+- SaaS platforms.
+- Job platforms.
+- Directories.
+- AI websites.
+- Landing pages.
+- Web applications.
+
+## 10. Professional User Dashboard
+
+Create a modern SEO dashboard with:
+- Overview.
+- My Websites.
+- SEO Audit.
+- Keywords.
+- Competitors.
+- Backlinks.
+- Content Optimizer.
+- Technical SEO.
+- Local SEO.
+- App Store Optimization.
+- Analytics.
+- Integrations.
+- Reports.
+- SEO Settings.
+
+## 11. Backend and Database
+
+Build a real backend with:
+- User authentication.
+- Website and project management.
+- SEO configuration storage.
+- Keyword tracking database.
+- Website audit history.
+- Analytics data storage.
+- Integration management.
+- Background crawling jobs.
+- Scheduled SEO reports.
+- API management.
+- Subscription and usage tracking.
+- Secure access controls.
+
+Use scalable architecture, secure APIs, database indexes, caching, job queues, and error handling.
+
+## 12. Admin Dashboard
+
+Create a separate private super-admin dashboard that is never displayed to normal users.
+
+Admin features:
+- User management.
+- Subscription management.
+- SEO tool usage monitoring.
+- API usage and costs.
+- Integration status.
+- System health.
+- Background job monitoring.
+- AI model management.
+- Abuse prevention.
+- Audit logs.
+- Role-based access control.
+
+## 13. Security and Quality
+
+Implement:
+- Secure authentication.
+- Encrypted credentials.
+- OAuth integrations.
+- API rate limiting.
+- Permission management.
+- Input validation.
+- Protection against malicious URLs and SSRF.
+- Secure crawling restrictions.
+- Data privacy controls.
+- Backup and recovery.
+- Error monitoring.
+
+## 14. Important Requirements
+
+This must be a real working SEO platform, not just a beautiful dashboard or static demonstration.
+
+Connect each feature to its actual backend service or API.
+
+Do not generate fake rankings, fake traffic, fake backlinks, or fake SEO scores.
+
+Clearly display unavailable features when an external integration or API is not connected.
+
+Build a responsive interface for desktop, tablet, and mobile.
+
+Create a premium, professional SaaS experience with clear navigation, interactive charts, fast performance, and an intuitive user experience.
+
+The final result should compete with professional SEO platforms while providing an easy AI-powered experience for beginners and advanced SEO professionals.
+
+# MASTER PROMPT: ADVANCED EMAIL VERIFICATION AND EMAIL MANAGEMENT SYSTEM
+
+## PROJECT OBJECTIVE
+
+Upgrade my existing website and mobile application by integrating a complete, professional Email Verification, Transactional Email, and Email Management System.
+
+IMPORTANT:
+- Do not create a separate website.
+- Do not redesign my existing website.
+- Do not remove or damage existing functionality.
+- Integrate the email system into my existing frontend, backend, database, authentication, and Admin Dashboard.
+- All email functions must work with real email services.
+- Do not use fake email verification or simulated email delivery.
+
+The system must work on desktop, laptop, Android, iPhone, and tablet.
+
+# 1. USER EMAIL REGISTRATION AND VERIFICATION
+
+When a new user registers:
+
+1. Collect their full name.
+2. Collect their email address.
+3. Collect their password.
+4. Validate the email format.
+5. Check whether the email is already registered.
+6. Create an unverified account.
+7. Generate a secure, unique email verification token.
+8. Send a confirmation email automatically.
+9. Display a message asking the user to check their inbox.
+10. Allow the user to verify their email by clicking the verification link.
+11. Validate the token on the backend.
+12. Mark the email as verified.
+13. Redirect the user to the login page or dashboard.
+
+Create a professional verification success page.
+
+If the link expires, allow users to request a new verification email.
+
+# 2. EMAIL VERIFICATION SECURITY
+
+Implement:
+
+- Cryptographically secure random tokens.
+- Store hashed verification tokens in the database.
+- Token expiration (default 30 minutes, configurable).
+- One-time token usage.
+- Resend verification email.
+- Resend cooldown (60 seconds).
+- Rate limiting.
+- Duplicate account prevention.
+- Secure email validation.
+- Protection against account enumeration.
+- Expired token handling.
+- Invalid token handling.
+
+Never mark an email as verified simply because a user opens the registration page.
+
+Only successful backend token verification can activate email verification.
+
+# 3. AUTOMATIC EMAIL NOTIFICATIONS
+
+Automatically send emails for:
+
+A. ACCOUNT EMAILS
+- Welcome email.
+- Email verification.
+- Account activation.
+- Account deactivation.
+- Password change confirmation.
+- Password reset.
+- New login notification.
+- Account security alerts.
+
+B. BUSINESS EMAILS
+- Order confirmation.
+- Payment confirmation.
+- Invoice delivery.
+- Receipt delivery.
+- Refund confirmation.
+- Booking confirmation.
+- Registration confirmation.
+- Subscription renewal.
+- Subscription expiration.
+
+C. ADMINISTRATIVE EMAILS
+- New user registration notification.
+- New payment notification.
+- New order notification.
+- New advertiser registration.
+- New advertising campaign notification.
+- Important system alerts.
+- Daily and monthly business reports.
+
+D. MARKETING EMAILS
+- Promotional offers.
+- Product announcements.
+- Newsletters.
+- Special discounts.
+- Holiday greetings.
+- Business announcements.
+
+Marketing emails must require appropriate consent and include an unsubscribe mechanism.
+
+# 4. ADMIN EMAIL MANAGEMENT DASHBOARD
+
+Create a new Admin Dashboard menu:
+
+EMAIL MANAGEMENT
+
+Include the following modules:
+
+1. Email Overview.
+2. Email Provider Settings.
+3. SMTP Configuration.
+4. Email Templates.
+5. Email Campaigns.
+6. Email Subscribers.
+7. Email Delivery Logs.
+8. Failed Emails.
+9. Email Verification Reports.
+10. Email Analytics.
+11. Email Automation.
+12. Email Test Center.
+
+Admin must be able to manage all email services without modifying source code.
+
+# 5. EMAIL PROVIDER INTEGRATION
+
+Prepare integrations for:
+
+- Gmail SMTP / Google Workspace.
+- Brevo.
+- SendGrid.
+- Mailgun.
+- Amazon SES.
+- Resend.
+- Custom SMTP server.
+
+Allow the Super Admin to select the active email provider.
+
+Allow provider configuration:
+
+- SMTP host.
+- SMTP port.
+- SMTP username.
+- SMTP password or API key.
+- Encryption type (TLS/SSL).
+- Sender email address.
+- Sender display name.
+- Reply-to email address.
+
+IMPORTANT:
+All credentials and API keys must be stored securely on the backend using environment variables or encrypted secret storage.
+
+Never expose SMTP passwords, API keys, or private credentials in frontend JavaScript.
+
+Do not automatically send real emails until the provider has been configured and tested.
+
+# 6. COMPANY EMAIL BRANDING
+
+Create professional branded email templates.
+
+Use my existing company or website logo and brand colors.
+
+Every email should include:
+
+- Company logo.
+- Company name.
+- Professional email heading.
+- Personalized greeting.
+- Main email message.
+- Call-to-action button where appropriate.
+- Company contact details.
+- Website URL.
+- Footer.
+- Privacy policy link.
+- Terms and conditions link.
+
+Make all templates responsive and compatible with Gmail, Outlook, Yahoo Mail, and mobile email applications.
+
+# 7. EMAIL TEMPLATE MANAGEMENT
+
+Allow administrators to create, edit, preview, duplicate, and delete templates.
+
+Create these default templates:
+
+1. Welcome Email.
+2. Email Verification.
+3. Password Reset.
+4. Account Activated.
+5. Payment Received.
+6. Order Confirmation.
+7. Invoice Email.
+8. Refund Notification.
+9. Subscription Renewal.
+10. Subscription Expiration.
+11. Promotional Email.
+12. Newsletter.
+13. Security Alert.
+14. Admin Notification.
+
+Support dynamic placeholders:
+
+{{user_name}}
+{{user_email}}
+{{company_name}}
+{{verification_link}}
+{{reset_password_link}}
+{{order_number}}
+{{invoice_number}}
+{{payment_amount}}
+{{currency}}
+{{website_url}}
+{{support_email}}
+
+Validate placeholders before sending templates.
+
+# 8. EMAIL CAMPAIGN MANAGEMENT
+
+Create an email marketing system for authorized administrators.
+
+Features:
+
+- Create email campaigns.
+- Select subscriber groups.
+- Upload subscriber lists securely.
+- Create promotional email content.
+- Add images and banners.
+- Schedule campaigns.
+- Send test emails.
+- Preview desktop and mobile emails.
+- Send campaigns in controlled batches.
+- Pause and resume campaigns.
+- View delivery statistics.
+- Manage unsubscribed users.
+- Prevent duplicate sending.
+
+Respect email marketing laws, consent requirements, and provider sending limits.
+
+# 9. EMAIL ANALYTICS
+
+Create an analytics dashboard showing:
+
+- Total emails sent.
+- Successfully delivered.
+- Failed emails.
+- Bounced emails.
+- Email verification rate.
+- Password reset requests.
+- Campaign open rate where measurable.
+- Click-through rate.
+- Unsubscribes.
+- Daily statistics.
+- Weekly statistics.
+- Monthly statistics.
+
+Clearly distinguish accepted, delivered, bounced, and opened events. Do not treat a provider accepting an email as proof that it reached the inbox.
+
+# 10. DATABASE STRUCTURE
+
+Create the following database tables or equivalent models:
+
+users
+email_verification_tokens
+password_reset_tokens
+email_providers
+email_templates
+email_campaigns
+email_campaign_recipients
+email_subscribers
+email_delivery_logs
+email_bounces
+email_unsubscribes
+email_automation_rules
+email_notifications
+email_settings
+
+Use proper foreign keys, indexes, database constraints, and secure access controls.
+
+Store token hashes instead of raw verification tokens.
+
+# 11. AUTOMATIC EMAIL SCHEDULING
+
+Create a background job system for:
+
+- Sending verification emails.
+- Resending pending verification emails.
+- Password reset messages.
+- Scheduled promotional campaigns.
+- Subscription reminders.
+- Payment notifications.
+- Failed email retries.
+- Daily and monthly reports.
+
+Use a reliable background queue with retry limits and duplicate-send protection.
+
+Do not block the main website while emails are being sent.
+
+# 12. EMAIL DELIVERABILITY
+
+Implement:
+
+- SPF DNS configuration guidance.
+- DKIM configuration guidance.
+- DMARC configuration guidance.
+- Sender domain verification.
+- Bounce handling.
+- Complaint handling.
+- Unsubscribe processing.
+- Sending limits.
+- Provider webhook integration.
+- Delivery error monitoring.
+
+Provide instructions to configure my domain's DNS records.
+
+Do not claim emails are successfully delivered without confirmation from the provider.
+
+# 13. USER ACCOUNT SECURITY
+
+Create the following user interface features:
+
+- Verify your email page.
+- Resend verification button.
+- Change email address.
+- Verify changed email address.
+- Forgot password page.
+- Password reset page.
+- Account security notifications.
+- Email verification status indicator.
+
+Protect sensitive actions with secure backend authorization.
+
+# 14. EMAIL ADMIN PERMISSIONS
+
+Create role-based permissions:
+
+SUPER ADMIN:
+- Full email management.
+- Configure providers.
+- Manage templates.
+- Manage campaigns.
+- View all logs.
+- Manage subscribers.
+
+EMAIL ADMIN:
+- Manage approved templates.
+- Send authorized campaigns.
+- View delivery statistics.
+
+SUPPORT STAFF:
+- View relevant email delivery records.
+- Resend permitted account emails.
+
+NORMAL USERS:
+- Receive account and transactional emails.
+- Manage their marketing email preferences.
+
+# 15. EMAIL SERVICE TEST CENTER
+
+Create an Admin Test Email page.
+
+Allow the administrator to:
+
+1. Enter a test recipient email.
+2. Select the configured email provider.
+3. Select an email template.
+4. Send a test email.
+5. View the provider response.
+6. Check delivery status.
+7. View error details if sending fails.
+
+Provide a separate connection test for SMTP/API configuration.
+
+# 16. TECHNICAL REQUIREMENTS
+
+First inspect my existing project.
+
+Reuse my existing:
+- Frontend.
+- Backend.
+- Database.
+- Authentication.
+- Hosting.
+- Admin Dashboard.
+- User account system.
+
+Implement the email system using the technology already present in my project.
+
+If I use React, integrate with the existing React architecture.
+
+If I use HTML, CSS, and JavaScript, preserve my existing file structure.
+
+Use secure backend email APIs and server-side email sending.
+
+Never place private email credentials inside client-side code.
+
+# 17. FINAL TESTING
+
+Test these complete workflows:
+
+1. New user registers.
+2. Verification email is sent.
+3. User receives the verification link.
+4. User clicks the link.
+5. Backend validates the token.
+6. Account becomes verified.
+7. User logs in.
+8. User requests password reset.
+9. Reset email is delivered.
+10. User changes password.
+11. Admin sends a test email.
+12. Admin creates an email campaign.
+13. Campaign is sent to consenting subscribers.
+14. Delivery logs are updated.
+15. Failed emails are handled correctly.
+16. Unsubscribed users do not receive marketing emails.
+
+# 18. FINAL DELIVERY
+
+Deliver a complete, functional Email Service and Verification System.
+
+Provide:
+- Frontend implementation.
+- Backend implementation.
+- Database migrations.
+- Email provider integrations.
+- Admin email dashboard.
+- User email verification.
+- Password reset.
+- Email templates.
+- Email campaign manager.
+- Email delivery logs.
+- DNS setup documentation.
+- Environment variable configuration.
+- Testing instructions.
+
+Do not deliver a visual-only prototype.
+
+Do not use fake buttons, fake verification, or simulated email sending.
+
+Connect every feature to the actual backend and configured email provider.
+
+Preserve all existing website and mobile application features.
+
+The complete system must be ready for real-world production after provider credentials, domain DNS, and deployment settings have been configured.
+# GOOGLE AI STUDIO MASTER PROMPT —  MULTI-DEVICE DOWNLOAD & INSTALLATION SYSTEM
+
+Upgrade my existing **----- ** website into a professional, responsive, installable, multi-platform application.
+
+IMPORTANT: Do not redesign or remove my existing dating app features. Keep the current database, authentication, user profiles, matching system, messaging, video calls, subscriptions, payment integrations, and admin dashboard working. Add this new installation and download system to the existing project.
+
+## 1. Supported Devices and Platforms
+
+Make ----- accessible on the following platforms:
+
+### Mobile devices
+- Android smartphones.
+- Android tablets.
+- Samsung Galaxy devices.
+- Google Pixel devices.
+- Huawei devices.
+- iPhone.
+- iPad.
+
+### Desktop and laptop
+- Windows 10 and Windows 11.
+- macOS MacBook and iMac.
+- Linux Ubuntu.
+- Other supported Linux distributions.
+- Chromebook.
+
+### Web browsers
+- Google Chrome.
+- Microsoft Edge.
+- Safari.
+- Firefox.
+- Opera.
+- Samsung Internet.
+- Brave.
+
+The website must automatically adapt to different screen sizes, resolutions, operating systems, and browsers.
+
+## 2. Create a Complete PWA Installation System
+
+Convert ----- into a Progressive Web App (PWA).
+
+Generate and configure:
+
+- manifest.json or manifest.webmanifest.
+- service-worker.js.
+- Offline application support.
+- Application icons.
+- Splash screen.
+- App shortcuts.
+- Install prompt.
+- Standalone application display.
+- Automatic application updates.
+- Cache management.
+- Network connection detection.
+- Offline error page.
+
+Use HTTPS in production.
+
+Create all required application icons:
+- 16×16.
+- 32×32.
+- 48×48.
+- 72×72.
+- 96×96.
+- 128×128.
+- 144×144.
+- 152×152.
+- 180×180.
+- 192×192.
+- 256×256.
+- 384×384.
+- 512×512.
+
+Use the existing ----- brand logo. Do not create a different brand identity.
+
+## 3. Create an App Download Center on the Website
+
+Add a new navigation menu:
+
+**Home | Discover | Matches | Messages | Video Calls | Download App | About**
+
+Create a professional page:
+
+URL: /download
+
+Page title: Download ----- APP
+
+Subtitle: Meet people, build connections, and enjoy ----- on all your devices.
+
+Show beautiful platform cards with the appropriate platform logo.
+
+### Android Download
+- Download Android APK button.
+- Google Play Store button.
+- Android installation instructions.
+- Display the current app version.
+- Display APK file size.
+- Display release date.
+- Display supported Android version.
+- Display application permissions.
+- Display verified download status and SHA-256 checksum.
+
+### iPhone and iPad Download
+- Download on the App Store button.
+- TestFlight beta installation link.
+- Add to Home Screen instructions for the PWA.
+- Explain how to open Safari, tap Share, and choose Add to Home Screen.
+
+Never offer an APK download for iPhone or iPad.
+
+### Windows Download
+- Download Windows installer (.exe).
+- Microsoft Store link, when available.
+- Optional MSIX package.
+- Windows installation instructions.
+- System requirements.
+- Application version and file size.
+
+### macOS Download
+- Download macOS DMG.
+- Optional PKG installer.
+- Apple Silicon and Intel compatibility information.
+- Installation instructions.
+- App version and file size.
+
+### Linux Download
+- Download AppImage.
+- Download DEB package.
+- Download RPM package when available.
+- Linux installation instructions.
+
+### Chromebook
+- Install ----- as a PWA.
+- Show Chrome installation instructions.
+
+### Web Version
+- Open ----- in browser.
+- Use the website without downloading.
+- Provide a QR code linking to the official download page.
+
+## 4. Smart Device Detection
+
+Automatically detect the visitor's device and browser.
+
+Display a recommended installation option.
+
+Examples:
+
+- Android user → Recommend Android APK or Google Play.
+- iPhone user → Recommend App Store or Add to Home Screen.
+- Windows user → Recommend Windows installer or PWA.
+- macOS user → Recommend Mac installer or supported PWA installation.
+- Linux user → Recommend Linux package or PWA.
+- Chromebook user → Recommend PWA installation.
+
+Do not force users to download an application.
+
+Allow visitors to choose any available platform manually.
+
+If the browser does not support a direct installation prompt, display clear manual installation instructions.
+
+## 5. Installation Buttons and Functionality
+
+Create real working buttons:
+
+- Install -----.
+- Download Android APK.
+- Download for Windows.
+- Download for macOS.
+- Download for Linux.
+- Get it on Google Play.
+- Download on the App Store.
+- Install as PWA.
+- Open ----- Web.
+- Share Download Link.
+- Copy Download Link.
+
+Every button must have a real action.
+
+Never create fake download links, empty buttons, or simulated installations.
+
+If an installation package has not yet been uploaded, show "Coming Soon" and do not display a broken download button.
+
+## 6. Admin Dashboard — Manage Application Downloads
+
+Add a new admin section:
+
+**Admin Dashboard → App & Download Management**
+
+Allow administrators with the appropriate permissions to:
+
+- Upload Android APK.
+- Upload Windows EXE.
+- Upload Windows MSIX.
+- Upload macOS DMG.
+- Upload Linux AppImage.
+- Upload Linux DEB.
+- Add Google Play Store URL.
+- Add Apple App Store URL.
+- Add TestFlight URL.
+- Add download page QR code.
+- Update application version.
+- Update release date.
+- Set minimum supported operating system version.
+- Set application description.
+- Set file size.
+- Add installation instructions.
+- Add SHA-256 checksum.
+- Enable or disable individual download options.
+- Mark a version as Latest.
+- Mark a version as Recommended.
+- Publish or unpublish a release.
+- View download statistics.
+
+All uploaded files must be stored securely using proper file storage, not temporary browser storage.
+
+Use authenticated admin permissions. Only authorized administrators may upload or replace installation files.
+
+## 7. Application Version Management
+
+Create a version management system.
+
+Example:
+
+- Version: 1.0.0.
+- Release channel: Stable.
+- Release date.
+- Platform.
+- File size.
+- Download URL.
+- Minimum OS version.
+- Changelog.
+- Security verification status.
+
+Support:
+- Stable release.
+- Beta release.
+- Previous releases.
+- Update notifications.
+- New version announcements.
+
+Do not automatically replace an installed native application unless a supported update mechanism exists.
+
+## 8. QR Code Installation
+
+Generate a QR code for the official ----- download page.
+
+Visitors can scan it using their phones.
+
+After scanning:
+1. Open the official ----- download page.
+2. Detect the device.
+3. Recommend the appropriate installation method.
+4. Allow the user to install or download -----.
+
+Allow administrators to download the QR code in PNG and SVG formats.
+
+## 9. Database and Backend
+
+Create the required database tables:
+
+- app_releases.
+- app_downloads.
+- app_platforms.
+- app_installation_guides.
+- app_update_notifications.
+- app_download_analytics.
+
+Store:
+- Release version.
+- Platform.
+- File storage location.
+- Download URL.
+- File size.
+- SHA-256 checksum.
+- Publication status.
+- Release notes.
+- Creation date.
+- Update date.
+
+Track download counts and platform statistics without collecting unnecessary personal information.
+
+Use secure file access, signed URLs where appropriate, malware scanning, file type validation, and upload size limits.
+
+## 10. Security and Privacy
+
+- Use HTTPS.
+- Validate uploaded installation files.
+- Verify file integrity using SHA-256.
+- Prevent unauthorized uploads.
+- Prevent malicious file uploads.
+- Protect administrator accounts.
+- Do not expose private storage paths.
+- Never put API keys in frontend code.
+- Protect users against fake application downloads.
+- Show only official ----- download links.
+- Provide a privacy policy and terms of use.
+
+## 11. Design Requirements
+
+Create a modern, professional dating application download experience.
+
+Design requirements:
+- Responsive mobile-first layout.
+- Beautiful platform cards.
+- Official platform icons.
+- Clear installation buttons.
+- Smooth animations.
+- Fast loading.
+- Dark mode and light mode.
+- Accessible text and buttons.
+- Attractive download page.
+- Consistent ----- branding.
+
+Make the interface look professional on smartphones, tablets, laptops, and desktop computers.
+
+## 12. Technical Implementation
+
+Use the existing technology stack wherever possible.
+
+For the web application:
+- React.
+- TypeScript.
+- HTML.
+- CSS.
+- JavaScript.
+- Existing backend and database.
+
+For PWA:
+- Web App Manifest.
+- Service Worker.
+- Cache API.
+- Web Share API where supported.
+- Browser installation APIs where supported.
+
+For native mobile packages:
+- Capacitor for Android and iOS where appropriate.
+- Android Studio for Android builds.
+- Xcode for iOS builds.
+
+For desktop packages:
+- Tauri or Electron.
+- Windows EXE/MSIX.
+- macOS DMG.
+- Linux AppImage/DEB/RPM.
+
+Do not create separate unrelated applications. Reuse the existing ----- application and backend wherever possible.
+
+## 13. Important Development Instructions
+
+Before making changes:
+
+1. Inspect my entire existing ----- Dating App project.
+2. Identify the existing framework and backend.
+3. Identify existing database connections.
+4. Preserve all existing functions.
+5. Create the download and installation system.
+6. Generate every required file.
+7. Connect frontend and backend.
+8. Test the installation page.
+9. Test download links.
+10. Test responsive layouts.
+11. Fix all errors.
+12. Provide complete build and deployment instructions.
+
+Do not just create a visual design. Implement real working functionality.
+
+## 14. Expected Final Deliverables
+
+Provide the complete source code and project files, including:
+
+- Updated frontend.
+- Updated backend.
+- Database migrations.
+- PWA manifest.
+- Service worker.
+- Application icons.
+- Download page.
+- Admin download management.
+- Android build configuration.
+- iOS build configuration.
+- Windows desktop build configuration.
+- macOS build configuration.
+- Linux build configuration.
+- Installation documentation.
+- Deployment documentation.
+- Testing instructions.
+
+At the end, explain step by step how I can build and publish the ----- application for Android, iPhone, Windows, Mac, Linux, and the web.
+
+IMPORTANT: Only claim that a platform is ready when its real build has been successfully generated and tested. If signing certificates, developer accounts, app-store approval, or native build tools are required, explain exactly what I need to provide.
+
+My final goal is to allow people to visit the official s website, choose their device, download or install the correct -----  App version, and use their existing ----- account on all supported devices.
+Skip to main content
+Advrt Verse AI
+Gemini
+Gemini 4 Hydrogen
+Ran for 1d 20h 20m 45s
+
+Action history
+Here are key actions taken for the app:
+
+Built
+Quota limits exceeded
+[AIS_METADATA_SECTION_START]
+Media attachment: User sent attachment: /assets/aistudio/Paste_December_02__2026_-12_37AM_75ae9eff (saved in workspace at /public/assets/aistudio/Paste_December_02__2026-12_37AM_75ae9eff). Read it with view_file at that path; in shell commands, which run from the workspace root, use the relative path public/assets/aistudio/Paste_December_02__2026-_12_37AM_75ae9eff. When displaying or embedding this asset in code, reference this local file path directly. Only invoke image generation tools if the user explicitly requests creating or modifying an image.
+[AIS_METADATA_SECTION_END]
+Paste December 02, 2026 - 12:37AM
+Gemini 4 Hydrogen
+Ran for 4m 14s
+
+Action history
+Here are key actions taken for the app:
+
+Installed 7 packages
+The applet's Cloud Run runtime environment went offline (Applet environment does not exist) right after installing the new dependencies (vite-plugin-pwa, recharts, nodemailer, qrcode, jspdf) and configuring the PWA icons, manifest (vite.config.ts), index.html, tsconfig.json, and .env.example.
+Please reload the AI Studio preview or reply "Continue" once the workspace environment is active again so I can complete the private /admin system, PayPal & payment gateway updates, Ad Management & Advertiser Portal, SEO/ASO suite, Email Verification & Campaign system, and /download App Center.
+lets change the color platete to a warmer look
+Gemini 4 Hydrogen
+Ran for 0s
+Make changes, add new features, ask for anything
+
+/#pricing
+
+3
+5
+Error: Quota limits exceeded. Please view the rate limits page for details.

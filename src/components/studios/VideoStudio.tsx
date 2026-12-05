@@ -102,7 +102,7 @@ export function VideoStudio({
   seedScript,
   initialJobId,
 }: VideoStudioProps) {
-  const { user, account, refreshBilling } = useAuth();
+  const { user, account, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
 
   // Brief form state
   const [title, setTitle] = useState('Flagship Commercial Campaign');
@@ -271,6 +271,7 @@ export function VideoStudio({
 
   const handleStartProduction = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireCreditsOrPromptPayment(estimatedCredits, 'produce this commercial video')) return;
     if (!user) return;
     setErrorMsg(null);
     setSavedNotice(null);
@@ -413,6 +414,7 @@ export function VideoStudio({
 
   const handleRenderEditedTimeline = async () => {
     if (!activeJob || editableScenes.length === 0) return;
+    if (!requireCreditsOrPromptPayment(10, 're-render the edited timeline')) return;
     setRenderingEdit(true);
     setErrorMsg(null);
     setSavedNotice(null);

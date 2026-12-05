@@ -10,7 +10,7 @@ export function ScriptWriterStudioView({
 }: {
   onSendScriptToVideo: (scriptText: string) => void;
 }) {
-  const { user, refreshBilling } = useAuth();
+  const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
   const [title, setTitle] = useState('New Product Commercial');
   const [businessName, setBusinessName] = useState('');
   const [productName, setProductName] = useState('');
@@ -36,6 +36,7 @@ export function ScriptWriterStudioView({
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireCreditsOrPromptPayment(1, 'generate an AI commercial script')) return;
     if (!user) return;
     setLoading(true);
     setError(null);
@@ -211,7 +212,7 @@ export function ScriptWriterStudioView({
 }
 
 export function VoiceAndMusicStudioView() {
-  const { user, refreshBilling } = useAuth();
+  const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
   const [voiceText, setVoiceText] = useState(
     'Introducing precision performance built for every mile. Experience effortless speed, sculpted comfort, and timeless design.'
   );
@@ -236,6 +237,7 @@ export function VoiceAndMusicStudioView() {
 
   const handleGenerateVoiceover = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireCreditsOrPromptPayment(3, 'generate an AI voiceover')) return;
     if (!user) return;
     setVoLoading(true);
     setError(null);
@@ -267,6 +269,7 @@ export function VoiceAndMusicStudioView() {
 
   const handleGenerateMusic = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireCreditsOrPromptPayment(fullLength ? 10 : 5, 'generate an AI music track')) return;
     if (!user) return;
     setMusicLoading(true);
     setError(null);
@@ -432,7 +435,7 @@ export function VoiceAndMusicStudioView() {
 }
 
 export function MarketingAssistantView() {
-  const { user, refreshBilling } = useAuth();
+  const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
   const [businessName, setBusinessName] = useState('');
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
@@ -448,6 +451,7 @@ export function MarketingAssistantView() {
 
   const handleAsk = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireCreditsOrPromptPayment(1, 'generate a marketing campaign plan')) return;
     if (!user) return;
     setLoading(true);
     setError(null);

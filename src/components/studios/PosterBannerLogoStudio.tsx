@@ -42,7 +42,7 @@ export function PosterBannerStudioView({
   brandKits: BrandKitDoc[];
   seedPrompt?: string;
 }) {
-  const { user, refreshBilling } = useAuth();
+  const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
   const dims = mode === 'poster' ? POSTER_DIMENSIONS : BANNER_DIMENSIONS;
   const initialDim = dims[0];
 
@@ -198,6 +198,7 @@ export function PosterBannerStudioView({
 
   const handleGenerateBg = async () => {
     if (!aiBgPrompt.trim()) return;
+    if (!requireCreditsOrPromptPayment(4, 'generate an AI background')) return;
     setGeneratingBg(true);
     setError(null);
     try {
@@ -475,7 +476,7 @@ const LOGO_STYLES = [
 ];
 
 export function LogoMakerStudioView({ brandKits }: { brandKits: BrandKitDoc[] }) {
-  const { user, refreshBilling } = useAuth();
+  const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
   const [businessName, setBusinessName] = useState(brandKits[0]?.businessName || 'Apex Horizon');
   const [category, setCategory] = useState('Technology & AI');
   const [description, setDescription] = useState('Precision enterprise logistics and analytics');
@@ -499,6 +500,7 @@ export function LogoMakerStudioView({ brandKits }: { brandKits: BrandKitDoc[] })
 
   const handleGenerateConcepts = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireCreditsOrPromptPayment(1, 'generate AI logo concepts')) return;
     if (!user) return;
     setLoading(true);
     setError(null);
@@ -523,7 +525,9 @@ export function LogoMakerStudioView({ brandKits }: { brandKits: BrandKitDoc[] })
 
   const handleRenderLogoArtwork = async (idx: number) => {
     const c = concepts[idx];
-    if (!c || !user) return;
+    if (!c) return;
+    if (!requireCreditsOrPromptPayment(4, 'render logo artwork')) return;
+    if (!user) return;
     setError(null);
     try {
       const img = await apiFetch<{ images: Array<{ url: string }> }>('/api/ai/image', {

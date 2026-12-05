@@ -24,7 +24,7 @@ export function ImageStudioView({
   brandKits: BrandKitDoc[];
   seedPrompt?: string;
 }) {
-  const { user, refreshBilling } = useAuth();
+  const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
   const [prompt, setPrompt] = useState(
     seedPrompt || 'Luxury studio product photography on dark slate travertine with golden hour rim lighting'
   );
@@ -60,6 +60,7 @@ export function ImageStudioView({
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireCreditsOrPromptPayment(creditEstimate, 'generate AI advertisement images')) return;
     if (!user) return;
     setLoading(true);
     setError(null);
@@ -291,7 +292,7 @@ export function ProductAdStudioView({
   brandKits: BrandKitDoc[];
   onLaunchVideoWithPrompt: (prompt: string) => void;
 }) {
-  const { user, refreshBilling } = useAuth();
+  const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
   const [productName, setProductName] = useState('');
   const [category, setCategory] = useState(PRODUCT_CATEGORIES[0]);
   const [audience, setAudience] = useState('Online retail shoppers');
@@ -330,6 +331,7 @@ export function ProductAdStudioView({
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireCreditsOrPromptPayment(5, 'create a product advertisement')) return;
     if (!user || !uploadUrl) {
       setError('Please upload a product photo first.');
       return;
@@ -514,7 +516,7 @@ export function ProductAdStudioView({
 }
 
 export function SocialAdsStudioView({ brandKits }: { brandKits: BrandKitDoc[] }) {
-  const { user, refreshBilling } = useAuth();
+  const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
   const [platformId, setPlatformId] = useState(SOCIAL_PLATFORMS[0].id);
   const [businessName, setBusinessName] = useState(brandKits[0]?.businessName || '');
   const [brief, setBrief] = useState('');
@@ -537,6 +539,7 @@ export function SocialAdsStudioView({ brandKits }: { brandKits: BrandKitDoc[] })
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireCreditsOrPromptPayment(5, 'generate a social media ad')) return;
     if (!user) return;
     setLoading(true);
     setError(null);
