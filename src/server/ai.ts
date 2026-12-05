@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import fs from 'fs';
 import path from 'path';
 import { execFile } from 'child_process';
@@ -150,6 +150,7 @@ Requirements:
     contents: prompt,
     config: {
       systemInstruction,
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,
@@ -526,6 +527,7 @@ Return structured JSON with detectedProduct, category, headline, subheadline, ke
       ],
     },
     config: {
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,
@@ -574,6 +576,7 @@ Brief: ${params.prompt}.
 Tone: ${params.tone || 'Bold & persuasive'}.
 Return JSON with headline, primaryCaption, callToAction, hashtags (array of 6-8 tags), visualDirection, and recommendedAspectRatio.`,
       config: {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -606,6 +609,7 @@ Return JSON with headline, primaryCaption, callToAction, hashtags (array of 6-8 
 ${params.prompt}
 Return JSON with concepts array (each containing name, style, rationale, symbolIdea, paletteHexes array, imageGenerationPrompt).`,
       config: {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -641,6 +645,7 @@ Business/Context: ${params.businessName || 'Client Brand'}
 Request: ${params.prompt}
 Return structured JSON with summary, strategyPillars (array of 3-4 objects with title and detail), campaignIdeas (array of 3 strings), adHeadlines (array of 4 strings), emailSubjectLines (array of 3 strings), and sevenDayCalendar (array of 7 objects with day, channel, topic).`,
     config: {
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,

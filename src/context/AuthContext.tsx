@@ -50,12 +50,16 @@ export interface InvoiceItem {
   createdAt: string;
 }
 
+export const UNLIMITED_FREE_EMAIL = 'sevenjoel326@gmail.com';
+
 interface OpenPaymentModalOptions {
   reason?: PaymentModalContext['reason'];
   planId?: string;
   planName?: string;
   priceLabel?: string;
   creditsLabel?: string;
+  billingCycle?: 'monthly' | 'annual';
+  amountUsd?: number;
   message?: string;
 }
 
@@ -64,6 +68,7 @@ interface AuthContextValue {
   unverifiedUser: User | null;
   authReady: boolean;
   isAdmin: boolean;
+  isUnlimitedFree: boolean;
   account: BackendAccount | null;
   storageMb: number;
   transactions: CreditTransactionItem[];
@@ -91,6 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [unverifiedUser, setUnverifiedUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [backendUnlimitedFree, setBackendUnlimitedFree] = useState(false);
   const [account, setAccount] = useState<BackendAccount | null>(null);
   const [storageMb, setStorageMb] = useState(0);
   const [transactions, setTransactions] = useState<CreditTransactionItem[]>([]);
@@ -113,12 +119,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     reason: 'plan_upgrade',
   });
 
+  const isUnlimitedFree =
+    Boolean(user?.email && user.email.trim().toLowerCase() === UNLIMITED_FREE_EMAIL) ||
+    backendUnlimitedFree;
+
   const refreshBilling = async () => {
     const current = auth.currentUser;
     if (!current || !current.emailVerified) return;
     try {
       const data = await apiFetch<{
         account: BackendAccount;
+        unlimitedFree?: boolean;
         isAdmin: boolean;
         storageMb: number;
         transactions: CreditTransactionItem[];
@@ -129,6 +140,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         etbExchangeRate?: number;
       }>('/api/billing/me');
       setAccount(data.account);
+      setBackendUnlimitedFree(Boolean(data.unlimitedFree));
       setIsAdmin(false);
       setStorageMb(data.storageMb);
       setTransactions(data.transactions);
@@ -144,12 +156,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     registerPaymentRequiredListener(({ message }) => {
+      if ((auth.currentUser?.email || '').trim().toLowerCase() === UNLIMITED_FREE_EMAIL) {
+        return;
+      }
       setPaymentModal({
         open: true,
-        reason: 'free_finished',
+        reason: 'create_gate',
+        planId: 'creator',
+        billingCycle: 'monthly',
         message:
           message ||
-          'Your Free Plan credits are finished. Upgrade with PayPal to keep creating advertisements.',
+          'Insufficient balance to continue creating. Select a plan and click Pay Now to unlock instant AI credits.',
       });
     });
     return () => registerPaymentRequiredListener(null);
@@ -198,6 +215,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (cb) cb();
       } else {
         setAccount(null);
+        setBackendUnlimitedFree(false);
         setIsAdmin(false);
         setEmailVerified(false);
         setTransactions([]);
@@ -357,12 +375,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setUnverifiedUser(null);
     setAccount(null);
+    setBackendUnlimitedFree(false);
     setIsAdmin(false);
     setEmailVerified(false);
     setAuthModalOpen(false);
   };
 
   const openPaymentModal = (opts: OpenPaymentModalOptions = {}) => {
+    if (isUnlimitedFree && opts.reason === 'create_gate') {
+      return;
+    }
     setPaymentModal({
       open: true,
       reason: opts.reason || 'plan_upgrade',
@@ -370,6 +392,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       planName: opts.planName,
       priceLabel: opts.priceLabel,
       creditsLabel: opts.creditsLabel,
+      billingCycle: opts.billingCycle,
+      amountUsd: opts.amountUsd,
       message: opts.message,
     });
   };
@@ -383,14 +407,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       openAuthModal('login');
       return false;
     }
+    if (isUnlimitedFree) {
+      return true;
+    }
     const balance = account?.creditsBalance ?? 0;
     if (balance <= 0 || balance < requiredCredits) {
       openPaymentModal({
-        reason: 'free_finished',
+        reason: 'create_gate',
+        planId: 'creator',
+        billingCycle: 'monthly',
         message:
           balance <= 0
-            ? `Your ${account?.plan || 'free'} plan credits are finished (0 remaining). Upgrade via PayPal to ${actionLabel}.`
-            : `This action requires ${requiredCredits} credits, but your balance is ${balance}. Upgrade or add credits with PayPal to continue.`,
+            ? `Insufficient balance (0 credits remaining). Pay now via PayPal to ${actionLabel}.`
+            : `Insufficient balance (${balance} credits available, ${requiredCredits} credits required). Pay now to top up or upgrade and continue.`,
       });
       return false;
     }
@@ -400,6 +429,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const handleConfirmPayPalPaid = async (opts: {
     plan?: string;
     packId?: string;
+    billingCycle?: 'monthly' | 'annual';
     paypalRef?: string;
   }) => {
     if (!user) {
@@ -410,7 +440,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       method: 'POST',
       body: JSON.stringify({
         plan: opts.plan,
-        billingCycle: 'monthly',
+        billingCycle: opts.billingCycle || 'monthly',
         packId: opts.packId,
         idempotencyKey: opts.paypalRef ? `paypal_${opts.paypalRef}` : undefined,
       }),
@@ -425,6 +455,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         unverifiedUser,
         authReady,
         isAdmin,
+        isUnlimitedFree,
         account,
         storageMb,
         transactions,

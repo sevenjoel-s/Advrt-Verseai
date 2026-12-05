@@ -189,7 +189,7 @@ export const PRICING_TIERS = [
     credits: '600 credits / month',
     videoLimit: 'Up to 120s exports (1080p)',
     storage: '5 GB cloud storage',
-    highlights: ['1080p Full HD commercials', '1 saved Brand Kit', 'Commercial voiceover studio'],
+    highlights: ['1080p Full HD commercials', 'Commercial voiceover studio', 'Multi-format export presets'],
   },
   {
     id: 'creator' as const,
@@ -212,7 +212,7 @@ export const PRICING_TIERS = [
     credits: '6,000 credits / month',
     videoLimit: 'Full 60–180s priority queue',
     storage: '100 GB cloud storage',
-    highlights: ['4K image & 1080p video exports', 'Unlimited Brand Kits', 'Lyria commercial music tracks'],
+    highlights: ['4K image & 1080p video exports', 'Unlimited campaign projects', 'Lyria commercial music tracks'],
   },
   {
     id: 'agency' as const,
@@ -223,6 +223,13 @@ export const PRICING_TIERS = [
     credits: '18,000 credits / month',
     videoLimit: 'Full 60–180s batch production',
     storage: '500 GB cloud storage',
-    highlights: ['Multi-client brand kits', 'Priority rendering pipeline', 'Dedicated billing & support'],
+    highlights: ['Multi-client campaign presets', 'Priority rendering pipeline', 'Dedicated billing & support'],
   },
 ];
+
+export const CREDIT_PACK_CATALOG = [
+  { id: 'pack_300', name: '300 AI Credits Pack', credits: 300, priceUsd: 19 },
+  { id: 'pack_1000', name: '1,000 AI Credits Pack', credits: 1000, priceUsd: 49 },
+  { id: 'pack_3500', name: '3,500 AI Credits Pack', credits: 3500, priceUsd: 149 },
+] as const;
+

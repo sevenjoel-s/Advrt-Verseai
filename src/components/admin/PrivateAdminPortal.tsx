@@ -169,7 +169,7 @@ export function PrivateAdminPortal({ onExit }: { onExit: () => void }) {
     setCheckingStatus(true);
     void adminFetch<AdminStatusResponse>('/api/private-admin/status')
       .then(setStatus)
-      .catch(() => setStatus({ eligible: false, passcodeConfigured: true, totpEnabled: true, role: null, sessionTimeoutMinutes: 15 }))
+      .catch(() => setStatus({ eligible: false, passcodeConfigured: true, totpEnabled: false, role: null, sessionTimeoutMinutes: 15 }))
       .finally(() => setCheckingStatus(false));
   }, [user]);
 
@@ -252,44 +252,19 @@ export function PrivateAdminPortal({ onExit }: { onExit: () => void }) {
     try {
       const res = await adminFetch<AdminLoginResponse>('/api/private-admin/login', {
         method: 'POST',
-        body: JSON.stringify({ passcode, totpCode }),
+        body: JSON.stringify({ passcode }),
       });
       sessionStorage.setItem(SESSION_STORAGE_KEY, res.sessionToken);
       setSessionToken(res.sessionToken);
       setRole(res.role);
       setPermissions(res.permissions);
-      setTwoFactorVerified(res.twoFactorVerified);
-      setTotpQrDataUrl(res.totpQrDataUrl);
-      setTotpManualSecret(res.totpManualSecret);
+      setTwoFactorVerified(true);
+      setTotpQrDataUrl(undefined);
+      setTotpManualSecret(undefined);
       setPasscode('');
       setTotpCode('');
     } catch (err) {
       setAuthErr(err instanceof Error ? err.message : 'Authentication failed.');
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
-  const handleVerify2fa = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthBusy(true);
-    setAuthErr(null);
-    try {
-      const res = await adminFetch<{ ok: boolean; role: string; permissions: string[] }>(
-        '/api/private-admin/verify-2fa',
-        {
-          method: 'POST',
-          body: JSON.stringify({ code: totpCode }),
-        }
-      );
-      setTwoFactorVerified(true);
-      setRole(res.role);
-      setPermissions(res.permissions);
-      setTotpQrDataUrl(undefined);
-      setTotpManualSecret(undefined);
-      setTotpCode('');
-    } catch (err) {
-      setAuthErr(err instanceof Error ? err.message : 'Invalid 2FA verification code.');
     } finally {
       setAuthBusy(false);
     }
@@ -377,7 +352,7 @@ export function PrivateAdminPortal({ onExit }: { onExit: () => void }) {
           <Lock className="w-10 h-10 text-[#F4B400] mx-auto" />
           <h1 className="font-display text-2xl font-bold">Private Operations Portal</h1>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Restricted access. Sign in with an authorized administrator Google identity to proceed to passcode & 2FA verification.
+            Restricted access. Sign in with an authorized administrator Google identity to proceed to Administrator Password verification.
           </p>
           <button
             type="button"
@@ -445,93 +420,39 @@ export function PrivateAdminPortal({ onExit }: { onExit: () => void }) {
             </div>
           )}
 
-          {!sessionToken ? (
-            <form onSubmit={handlePasscodeLogin} className="space-y-4">
-              <div>
-                <h1 className="font-display text-xl font-bold text-white flex items-center gap-2">
-                  <KeyRound className="w-5 h-5 text-[#F4B400]" />
-                  {status.passcodeConfigured ? 'Admin Security Verification' : 'Initial Super Admin Setup'}
-                </h1>
-                <p className="text-xs text-slate-400 mt-1">
-                  {status.passcodeConfigured
-                    ? `Verified identity: ${user.email}. Enter your Administrator Passcode.`
-                    : 'First-run setup: create a strong Administrator Passcode (8+ characters) to lock this private portal.'}
-                </p>
-              </div>
-              <label className="block space-y-1.5">
-                <span className="text-xs text-slate-300">Administrator Passcode</span>
-                <input
-                  type="password"
-                  required
-                  minLength={status.passcodeConfigured ? 4 : 8}
-                  value={passcode}
-                  onChange={(e) => setPasscode(e.target.value)}
-                  placeholder="Enter admin passcode"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white"
-                />
-              </label>
-              {status.totpEnabled && (
-                <label className="block space-y-1.5">
-                  <span className="text-xs text-slate-300">Authenticator 2FA Code (6 digits)</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={totpCode}
-                    onChange={(e) => setTotpCode(e.target.value)}
-                    placeholder="000000"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white font-mono-num tracking-widest"
-                  />
-                </label>
-              )}
-              <button
-                type="submit"
-                disabled={authBusy}
-                className="btn-gold w-full py-3 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {authBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-                {status.passcodeConfigured ? 'Unlock Admin Session' : 'Set Passcode & Continue'}
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleVerify2fa} className="space-y-4">
-              <div>
-                <h1 className="font-display text-xl font-bold text-white">Two-Factor Authentication (2FA)</h1>
-                <p className="text-xs text-slate-400 mt-1">
-                  {totpQrDataUrl
-                    ? 'Scan this QR code in Google Authenticator, Authy, or 1Password, then enter the 6-digit code below.'
-                    : 'Enter the current 6-digit code from your authenticator app.'}
-                </p>
-              </div>
-              {totpQrDataUrl && (
-                <div className="rounded-xl bg-white p-4 text-center space-y-2">
-                  <img src={totpQrDataUrl} alt="2FA TOTP QR Code" className="w-44 h-44 mx-auto" />
-                  {totpManualSecret && (
-                    <p className="text-[11px] font-mono-num text-slate-700 break-all">
-                      Secret: {totpManualSecret}
-                    </p>
-                  )}
-                </div>
-              )}
+          <form onSubmit={handlePasscodeLogin} className="space-y-4">
+            <div>
+              <h1 className="font-display text-xl font-bold text-white flex items-center gap-2">
+                <KeyRound className="w-5 h-5 text-[#F4B400]" />
+                {status.passcodeConfigured ? 'Admin Password Verification' : 'Initial Super Admin Setup'}
+              </h1>
+              <p className="text-xs text-slate-400 mt-1">
+                {status.passcodeConfigured
+                  ? `Verified identity: ${user.email}. Enter your Administrator Password.`
+                  : 'First-run setup: create a strong Administrator Password (8+ characters) to lock this private portal.'}
+              </p>
+            </div>
+            <label className="block space-y-1.5">
+              <span className="text-xs text-slate-300">Administrator Password</span>
               <input
-                type="text"
+                type="password"
                 required
-                inputMode="numeric"
-                maxLength={6}
-                value={totpCode}
-                onChange={(e) => setTotpCode(e.target.value)}
-                placeholder="6-digit code"
-                className="w-full px-3.5 py-3 rounded-xl bg-[#040C1E] border border-white/15 text-center text-lg font-mono-num tracking-[0.4em] text-white"
+                minLength={status.passcodeConfigured ? 4 : 8}
+                value={passcode}
+                onChange={(e) => setPasscode(e.target.value)}
+                placeholder="Enter admin password"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white"
               />
-              <button
-                type="submit"
-                disabled={authBusy}
-                className="btn-gold w-full py-3 rounded-xl text-sm font-bold cursor-pointer"
-              >
-                {authBusy ? 'Verifying...' : 'Verify & Open Dashboard'}
-              </button>
-            </form>
-          )}
+            </label>
+            <button
+              type="submit"
+              disabled={authBusy}
+              className="btn-gold w-full py-3 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {authBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+              {status.passcodeConfigured ? 'Unlock Admin Session' : 'Set Password & Continue'}
+            </button>
+          </form>
 
           <button
             type="button"
@@ -556,7 +477,7 @@ export function PrivateAdminPortal({ onExit }: { onExit: () => void }) {
     { id: 'email', label: 'Email Suite', icon: Mail, perm: 'email:manage' },
     { id: 'releases', label: 'App Releases & QR', icon: Smartphone, perm: 'downloads:manage' },
     { id: 'settings', label: 'System & Support', icon: Settings, perm: 'settings:manage' },
-    { id: 'roles', label: 'RBAC & 2FA Team', icon: UserCheck, perm: 'roles:manage' },
+    { id: 'roles', label: 'Admin Team & Roles', icon: UserCheck, perm: 'roles:manage' },
     { id: 'audit', label: 'Audit Logs', icon: Activity, perm: 'audit:read' },
   ];
 
@@ -1773,30 +1694,8 @@ export function PrivateAdminPortal({ onExit }: { onExit: () => void }) {
                     <div>
                       <p className="font-bold text-white">{m.displayName} ({m.email})</p>
                       <p className="text-[#F4B400] text-[11px] font-semibold">
-                        {m.role} · 2FA: {m.totpEnabled ? 'Active' : 'Enrollment Pending'}
+                        {m.role} · Password Authentication ({m.active ? 'Active' : 'Suspended'})
                       </p>
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await adminFetch('/api/private-admin/roles', {
-                            method: 'POST',
-                            body: JSON.stringify({
-                              email: m.email,
-                              displayName: m.displayName,
-                              role: m.role,
-                              active: m.active,
-                              reset2fa: true,
-                            }),
-                          });
-                          setActionMsg(`2FA reset for ${m.email}`);
-                          await loadAllAdminData();
-                        }}
-                        className="px-2.5 py-1 rounded bg-white/10 cursor-pointer"
-                      >
-                        Reset 2FA
-                      </button>
                     </div>
                   </div>
                 ))}

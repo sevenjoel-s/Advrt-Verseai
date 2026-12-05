@@ -1,0 +1,133 @@
+{
+  "accounts": {
+    "__test_vip__": {
+      "uid": "__test_vip__",
+      "email": "sevenjoel326@gmail.com",
+      "displayName": "Joel",
+      "plan": "agency",
+      "billingCycle": "monthly",
+      "creditsBalance": 999999,
+      "status": "active",
+      "totalVideos": 0,
+      "totalImages": 0,
+      "createdAt": "2026-12-05T12:32:01.574Z",
+      "updatedAt": "2026-12-05T12:32:01.574Z"
+    },
+    "__test_norm__": {
+      "uid": "__test_norm__",
+      "email": "buyer@example.com",
+      "displayName": "Buyer",
+      "plan": "pro",
+      "billingCycle": "annual",
+      "creditsBalance": 8000,
+      "status": "active",
+      "totalVideos": 0,
+      "totalImages": 0,
+      "createdAt": "2026-12-05T12:32:01.577Z",
+      "updatedAt": "2026-12-05T12:32:01.579Z"
+    }
+  },
+  "creditTransactions": [
+    {
+      "id": "618b8550-7517-47db-a960-02990dfb6f2a",
+      "userId": "__test_norm__",
+      "operation": "subscription_pro",
+      "provider": "billing_webhook",
+      "estimatedCredits": 6000,
+      "actualCredits": 6000,
+      "delta": 6000,
+      "status": "purchased",
+      "note": "Verified billing settlement (INV-MXAE6TD7)",
+      "createdAt": "2026-12-05T12:32:01.579Z"
+    },
+    {
+      "id": "34cb910a-acca-430c-a068-12653a919906",
+      "userId": "__test_norm__",
+      "operation": "subscription_creator",
+      "provider": "billing_webhook",
+      "estimatedCredits": 2000,
+      "actualCredits": 2000,
+      "delta": 2000,
+      "status": "purchased",
+      "note": "Verified billing settlement (INV-MXAE6TD7)",
+      "createdAt": "2026-12-05T12:32:01.578Z"
+    },
+    {
+      "id": "7bdef584-3aca-4c84-895a-52725ae67d14",
+      "userId": "__test_norm__",
+      "operation": "welcome_bonus",
+      "provider": "advrt_verse_billing",
+      "estimatedCredits": 150,
+      "actualCredits": 150,
+      "delta": 150,
+      "status": "purchased",
+      "note": "Starter AI credits granted on account creation",
+      "createdAt": "2026-12-05T12:32:01.577Z"
+    },
+    {
+      "id": "c0087da6-5cb6-487c-a0ec-0ac259193f0d",
+      "userId": "__test_vip__",
+      "operation": "test_video",
+      "provider": "gemini",
+      "estimatedCredits": 0,
+      "actualCredits": 0,
+      "delta": 0,
+      "status": "settled",
+      "note": "test (Free Forever Account)",
+      "createdAt": "2026-12-05T12:32:01.576Z"
+    },
+    {
+      "id": "e2905831-8b3e-4246-a3ac-6a639a3d3f15",
+      "userId": "__test_vip__",
+      "operation": "unlimited_creator_grant",
+      "provider": "advrt_verse_billing",
+      "estimatedCredits": 0,
+      "actualCredits": 0,
+      "delta": 0,
+      "status": "purchased",
+      "note": "Unlimited Free Creation Forever account active",
+      "createdAt": "2026-12-05T12:32:01.574Z"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "INV-MXAE6TD7",
+      "userId": "__test_norm__",
+      "plan": "pro",
+      "billingCycle": "annual",
+      "amountUsd": 1990,
+      "creditsGranted": 6000,
+      "status": "paid",
+      "webhookEventId": "__test_chk_a__",
+      "createdAt": "2026-12-05T12:32:01.579Z"
+    },
+    {
+      "id": "INV-MXAE6TD7",
+      "userId": "__test_norm__",
+      "plan": "creator",
+      "billingCycle": "monthly",
+      "amountUsd": 79,
+      "creditsGranted": 2000,
+      "status": "paid",
+      "webhookEventId": "__test_chk_m__",
+      "createdAt": "2026-12-05T12:32:01.578Z"
+    }
+  ],
+  "processedWebhookIds": [
+    "__test_chk_m__",
+    "__test_chk_a__"
+  ],
+  "videoJobs": {},
+  "files": {},
+  "auditLogs": [],
+  "providerSettings": {
+    "defaultTextModel": "gemini-4-hydrogen",
+    "defaultImageModel": "gemini-3.1-flash-lite-image",
+    "defaultVideoModel": "gemini-omni-1.2-flash",
+    "defaultTtsModel": "gemini-3.8-flash-lite-tts",
+    "defaultMusicModel": "lyria-3-clip-preview",
+    "enableOmniVideo": true,
+    "enableLyriaMusic": true,
+    "maintenanceMode": false
+  }
+}

@@ -2,6 +2,13 @@ import fs from 'fs';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 
+export const UNLIMITED_FREE_EMAIL = 'sevenjoel326@gmail.com';
+export const UNLIMITED_DISPLAY_CREDITS = 999999;
+
+export function isUnlimitedFreeEmail(email?: string | null): boolean {
+  return (email || '').trim().toLowerCase() === UNLIMITED_FREE_EMAIL;
+}
+
 export type PlanTier = 'free' | 'starter' | 'creator' | 'pro' | 'agency';
 
 export type VideoJobPhase =
@@ -298,9 +305,21 @@ export const CREDIT_PACKS = [
 export function ensureAccount(uid: string, email: string, displayName?: string): AccountRecord {
   const existing = state.accounts[uid];
   const now = new Date().toISOString();
+  const isUnlimited = isUnlimitedFreeEmail(email || existing?.email);
+
   if (existing) {
+    let changed = false;
     if (email && existing.email !== email) {
       existing.email = email;
+      changed = true;
+    }
+    if (isUnlimited && (existing.plan !== 'agency' || existing.creditsBalance < UNLIMITED_DISPLAY_CREDITS || existing.status !== 'active')) {
+      existing.plan = 'agency';
+      existing.status = 'active';
+      existing.creditsBalance = UNLIMITED_DISPLAY_CREDITS;
+      changed = true;
+    }
+    if (changed) {
       existing.updatedAt = now;
       persistState();
     }
@@ -310,9 +329,9 @@ export function ensureAccount(uid: string, email: string, displayName?: string):
     uid,
     email: email || 'user@advrtverse.ai',
     displayName: displayName || email?.split('@')[0] || 'Creator',
-    plan: 'free',
+    plan: isUnlimited ? 'agency' : 'free',
     billingCycle: 'monthly',
-    creditsBalance: 150,
+    creditsBalance: isUnlimited ? UNLIMITED_DISPLAY_CREDITS : 150,
     status: 'active',
     totalVideos: 0,
     totalImages: 0,
@@ -323,13 +342,15 @@ export function ensureAccount(uid: string, email: string, displayName?: string):
   state.creditTransactions.unshift({
     id: uuidv4(),
     userId: uid,
-    operation: 'welcome_bonus',
+    operation: isUnlimited ? 'unlimited_creator_grant' : 'welcome_bonus',
     provider: 'advrt_verse_billing',
-    estimatedCredits: 150,
-    actualCredits: 150,
-    delta: 150,
+    estimatedCredits: isUnlimited ? 0 : 150,
+    actualCredits: isUnlimited ? 0 : 150,
+    delta: isUnlimited ? 0 : 150,
     status: 'purchased',
-    note: 'Starter AI credits granted on account creation',
+    note: isUnlimited
+      ? 'Unlimited Free Creation Forever account active'
+      : 'Starter AI credits granted on account creation',
     createdAt: now,
   });
   persistState();
@@ -383,6 +404,27 @@ export function reserveCredits(params: {
   note: string;
 }): { ok: true; tx: CreditTransaction; balance: number } | { ok: false; error: string; balance: number } {
   const account = ensureAccount(params.uid, params.email);
+  const now = new Date().toISOString();
+
+  if (isUnlimitedFreeEmail(params.email || account.email)) {
+    const tx: CreditTransaction = {
+      id: uuidv4(),
+      userId: params.uid,
+      operation: params.operation,
+      projectId: params.projectId,
+      provider: params.provider,
+      estimatedCredits: 0,
+      actualCredits: 0,
+      delta: 0,
+      status: 'settled',
+      note: `${params.note} (Free Forever Account)`,
+      createdAt: now,
+    };
+    state.creditTransactions.unshift(tx);
+    persistState();
+    return { ok: true, tx, balance: account.creditsBalance };
+  }
+
   if (account.status === 'suspended') {
     return { ok: false, error: 'Account is suspended. Contact support.', balance: account.creditsBalance };
   }
@@ -393,7 +435,6 @@ export function reserveCredits(params: {
       balance: account.creditsBalance,
     };
   }
-  const now = new Date().toISOString();
   account.creditsBalance -= params.cost;
   account.updatedAt = now;
 

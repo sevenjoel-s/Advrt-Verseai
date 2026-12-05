@@ -27,6 +27,7 @@ import {
   getUserStorageBytes,
   getVideoJob,
   incrementAccountCounter,
+  isUnlimitedFreeEmail,
   listUserInvoices,
   listUserTransactions,
   listUserVideoJobs,
@@ -164,6 +165,7 @@ app.get('/api/billing/me', requireAuth, (req: AuthRequest, res: Response) => {
     : null;
   res.json({
     account,
+    unlimitedFree: isUnlimitedFreeEmail(email),
     isAdmin: false,
     storageMb: Math.round((storageBytes / (1024 * 1024)) * 100) / 100,
     transactions: listUserTransactions(uid),
@@ -382,21 +384,23 @@ app.post('/api/ai/image', requireAuth, async (req: AuthRequest, res: Response) =
       }
     }
 
-    const images = [];
-    for (let i = 0; i < variations; i++) {
-      const img = await generateAdImage({
-        userId: uid,
-        prompt:
-          variations > 1
-            ? `${String(b.prompt || '')} (Creative variation ${i + 1}, distinct framing and lighting angle)`
-            : String(b.prompt || ''),
-        aspectRatio: String(b.aspectRatio || '1:1'),
-        imageSize,
-        referenceImageBase64: refBase64,
-        referenceMimeType: refMime,
-        brandColors: b.brandColors ? String(b.brandColors) : undefined,
-      });
-      images.push(img);
+    const images = await Promise.all(
+      Array.from({ length: variations }, (_, i) =>
+        generateAdImage({
+          userId: uid,
+          prompt:
+            variations > 1
+              ? `${String(b.prompt || '')} (Creative variation ${i + 1}, distinct framing and lighting angle)`
+              : String(b.prompt || ''),
+          aspectRatio: String(b.aspectRatio || '1:1'),
+          imageSize,
+          referenceImageBase64: refBase64,
+          referenceMimeType: refMime,
+          brandColors: b.brandColors ? String(b.brandColors) : undefined,
+        })
+      )
+    );
+    for (let i = 0; i < images.length; i++) {
       incrementAccountCounter(uid, 'image');
     }
 

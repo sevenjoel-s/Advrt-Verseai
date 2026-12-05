@@ -7,7 +7,7 @@ import {
   SOCIAL_PLATFORMS,
 } from '../../data/catalog.ts';
 import { apiFetch, uploadMediaFile } from '../../lib/api.ts';
-import { BrandKitDoc, saveProjectDoc } from '../../lib/firestoreRepo.ts';
+import { saveProjectDoc } from '../../lib/firestoreRepo.ts';
 import { useAuth } from '../../context/AuthContext.tsx';
 
 interface GeneratedImage {
@@ -18,10 +18,8 @@ interface GeneratedImage {
 }
 
 export function ImageStudioView({
-  brandKits,
   seedPrompt,
 }: {
-  brandKits: BrandKitDoc[];
   seedPrompt?: string;
 }) {
   const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
@@ -34,14 +32,12 @@ export function ImageStudioView({
   const [aspectRatio, setAspectRatio] = useState<string>('1:1');
   const [imageSize, setImageSize] = useState<'1K' | '2K' | '4K'>('1K');
   const [variations, setVariations] = useState(1);
-  const [selectedKitId, setSelectedKitId] = useState('');
   const [refUrl, setRefUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<GeneratedImage[]>([]);
 
-  const kit = brandKits.find((k) => k.id === selectedKitId);
   const creditEstimate = variations * (imageSize === '4K' ? 8 : imageSize === '2K' ? 6 : 4);
 
   const handleUploadRef = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,9 +70,6 @@ export function ImageStudioView({
           imageSize,
           variations,
           referenceUploadUrl: refUrl || undefined,
-          brandColors: kit
-            ? `${kit.primaryColor}, ${kit.secondaryColor}, ${kit.accentColor}`
-            : undefined,
         }),
       });
       setResults(data.images);
@@ -132,32 +125,17 @@ export function ImageStudioView({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Advertising Style</label>
-              <select
-                value={style}
-                onChange={(e) => setStyle(e.target.value)}
-                className="w-full rounded-xl bg-[#040C1E] border border-white/15 px-3 py-2 text-xs text-white"
-              >
-                {ADVERTISING_STYLES.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Brand Kit</label>
-              <select
-                value={selectedKitId}
-                onChange={(e) => setSelectedKitId(e.target.value)}
-                className="w-full rounded-xl bg-[#040C1E] border border-white/15 px-3 py-2 text-xs text-white"
-              >
-                <option value="">None</option>
-                {brandKits.map((k) => (
-                  <option key={k.id} value={k.id}>{k.businessName}</option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">Advertising Style</label>
+            <select
+              value={style}
+              onChange={(e) => setStyle(e.target.value)}
+              className="w-full rounded-xl bg-[#040C1E] border border-white/15 px-3 py-2 text-xs text-white"
+            >
+              {ADVERTISING_STYLES.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -286,10 +264,8 @@ export function ImageStudioView({
 }
 
 export function ProductAdStudioView({
-  brandKits,
   onLaunchVideoWithPrompt,
 }: {
-  brandKits: BrandKitDoc[];
   onLaunchVideoWithPrompt: (prompt: string) => void;
 }) {
   const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
@@ -339,7 +315,6 @@ export function ProductAdStudioView({
     setLoading(true);
     setError(null);
     try {
-      const kit = brandKits[0];
       const res = await apiFetch<typeof output>('/api/ai/product-analyze', {
         method: 'POST',
         body: JSON.stringify({
@@ -349,7 +324,6 @@ export function ProductAdStudioView({
           category,
           generateVisual: true,
           aspectRatio: '4:5',
-          brandColors: kit ? `${kit.primaryColor}, ${kit.accentColor}` : undefined,
         }),
       });
       setOutput(res);
@@ -515,10 +489,10 @@ export function ProductAdStudioView({
   );
 }
 
-export function SocialAdsStudioView({ brandKits }: { brandKits: BrandKitDoc[] }) {
+export function SocialAdsStudioView() {
   const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
   const [platformId, setPlatformId] = useState(SOCIAL_PLATFORMS[0].id);
-  const [businessName, setBusinessName] = useState(brandKits[0]?.businessName || '');
+  const [businessName, setBusinessName] = useState('');
   const [brief, setBrief] = useState('');
   const [tone, setTone] = useState('Bold, direct-response');
   const [loading, setLoading] = useState(false);

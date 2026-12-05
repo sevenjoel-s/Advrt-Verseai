@@ -20,7 +20,6 @@ import { AdSlotRenderer, AnnouncementStrip } from './AdSlotRenderer.tsx';
 import { PWAInstallButton } from './PwaControls.tsx';
 
 export type StudioDestination =
-  | 'dashboard'
   | 'video'
   | 'image'
   | 'poster'
@@ -61,7 +60,7 @@ const FAQS = [
 ];
 
 export function LandingPage({ onEnterStudio, onOpenDownloadCenter }: LandingPageProps) {
-  const { user, account, signingIn, openAuthModal, openPaymentModal } = useAuth();
+  const { user, account, isUnlimitedFree, signingIn, openAuthModal, openPaymentModal } = useAuth();
   const [annualBilling, setAnnualBilling] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [selectedDurationPreview, setSelectedDurationPreview] = useState(120);
@@ -72,10 +71,12 @@ export function LandingPage({ onEnterStudio, onOpenDownloadCenter }: LandingPage
       return;
     }
     const isCreateStudio = ['video', 'image', 'poster', 'banner', 'logo', 'product', 'social'].includes(dest);
-    if (isCreateStudio && account && account.creditsBalance <= 0) {
+    if (!isUnlimitedFree && isCreateStudio && account && account.creditsBalance <= 0) {
       openPaymentModal({
-        reason: 'free_finished',
-        message: 'Your free plan credits are finished. Upgrade via PayPal to continue creating advertisements.',
+        reason: 'create_gate',
+        planId: 'creator',
+        billingCycle: annualBilling ? 'annual' : 'monthly',
+        message: 'Insufficient balance (0 credits remaining). Click Pay Now to upgrade via PayPal and continue creating advertisements.',
       });
       return;
     }
@@ -124,7 +125,7 @@ export function LandingPage({ onEnterStudio, onOpenDownloadCenter }: LandingPage
             </div>
             <button
               type="button"
-              onClick={() => handleAction('dashboard')}
+              onClick={() => handleAction('video')}
               disabled={signingIn}
               className="btn-gold px-5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
             >
@@ -317,13 +318,13 @@ export function LandingPage({ onEnterStudio, onOpenDownloadCenter }: LandingPage
                 dest: 'poster' as StudioDestination,
                 icon: Layers,
                 title: 'Poster & Banner Designer',
-                desc: 'Interactive canvas editor with typography, brand kits, AI backgrounds, and export.',
+                desc: 'Interactive canvas editor with typography, custom palettes, AI backgrounds, and export.',
               },
               {
                 dest: 'logo' as StudioDestination,
                 icon: Palette,
                 title: 'AI Logo Maker',
-                desc: 'Generate logo concepts, customize vector wordmarks, and save directly to your Brand Kit.',
+                desc: 'Generate logo concepts, customize vector wordmarks, and export clean SVG emblems.',
               },
               {
                 dest: 'product' as StudioDestination,
@@ -509,7 +510,7 @@ export function LandingPage({ onEnterStudio, onOpenDownloadCenter }: LandingPage
               <div>
                 <h3 className="font-display text-xl font-bold">Built for Marketing Teams</h3>
                 <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-                  Lock your brand colors, fonts, website, and logo inside a reusable Brand Kit so every campaign stays visually consistent across channels.
+                  Keep your visual style, copy, typography, and assets organized inside your Projects Library so every campaign launches fast.
                 </p>
               </div>
               <div>
@@ -671,20 +672,27 @@ export function LandingPage({ onEnterStudio, onOpenDownloadCenter }: LandingPage
                       type="button"
                       onClick={() => {
                         if (tier.monthlyUsd === 0) {
-                          if (user && account && account.creditsBalance <= 0) {
+                          if (!isUnlimitedFree && user && account && account.creditsBalance <= 0) {
                             openPaymentModal({
-                              reason: 'free_finished',
+                              reason: 'create_gate',
+                              planId: 'starter',
+                              planName: 'Starter',
+                              billingCycle: annualBilling ? 'annual' : 'monthly',
+                              amountUsd: annualBilling ? 290 : 29,
                               message:
-                                'Your Free Plan starter credits are finished. Upgrade via PayPal to unlock Starter, Creator, Pro, or Agency capacity.',
+                                'Insufficient balance (0 credits remaining). Click Pay Now to upgrade via PayPal and unlock instant credits.',
                             });
                             return;
                           }
-                          void handleAction('dashboard');
+                          void handleAction('video');
                         } else {
+                          const exactUsd = annualBilling ? tier.annualUsd : tier.monthlyUsd;
                           openPaymentModal({
                             reason: 'plan_upgrade',
                             planId: tier.id,
                             planName: tier.name,
+                            billingCycle: annualBilling ? 'annual' : 'monthly',
+                            amountUsd: exactUsd,
                             priceLabel: annualBilling ? `$${tier.annualUsd}/yr` : `$${tier.monthlyUsd}/mo`,
                             creditsLabel: tier.credits,
                           });
@@ -696,11 +704,11 @@ export function LandingPage({ onEnterStudio, onOpenDownloadCenter }: LandingPage
                           : 'bg-white/5 hover:bg-white/10 border border-white/15 text-white transition-colors'
                       }`}
                     >
-                      {tier.monthlyUsd === 0 ? 'Start Free' : `Pay with PayPal · ${tier.name}`}
+                      {tier.monthlyUsd === 0 ? 'Start Free' : `Select ${tier.name} · $${annualBilling ? tier.annualUsd : tier.monthlyUsd}`}
                     </button>
                     {tier.monthlyUsd > 0 && (
                       <a
-                        href="https://www.paypal.com/ncp/payment/E5UA4KSL9FVFU"
+                        href={`https://www.paypal.com/ncp/payment/E5UA4KSL9FVFU?amount=${annualBilling ? tier.annualUsd : tier.monthlyUsd}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="block text-center text-[11px] text-[#F4B400] hover:underline"
@@ -833,7 +841,7 @@ export function LandingPage({ onEnterStudio, onOpenDownloadCenter }: LandingPage
             )}
             <button
               type="button"
-              onClick={() => handleAction('dashboard')}
+              onClick={() => handleAction('video')}
               className="hover:text-white transition-colors cursor-pointer"
             >
               Sign In

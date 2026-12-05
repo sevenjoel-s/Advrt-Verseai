@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Loader2, Palette, Redo2, Save, Sparkles, Undo2 } from 'lucide-react';
 import { apiFetch } from '../../lib/api.ts';
-import { BrandKitDoc, saveBrandKitDoc, saveProjectDoc } from '../../lib/firestoreRepo.ts';
+import { saveProjectDoc } from '../../lib/firestoreRepo.ts';
 import { useAuth } from '../../context/AuthContext.tsx';
 
 interface CanvasDesignState {
@@ -35,11 +35,9 @@ const BANNER_DIMENSIONS = [
 
 export function PosterBannerStudioView({
   mode,
-  brandKits,
   seedPrompt,
 }: {
   mode: 'poster' | 'banner';
-  brandKits: BrandKitDoc[];
   seedPrompt?: string;
 }) {
   const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
@@ -57,9 +55,9 @@ export function PosterBannerStudioView({
         ? 'Limited edition release · Crafted for performance and enduring style.'
         : 'Commercial-grade innovation delivered worldwide.'),
     ctaText: 'SHOP NOW',
-    footerText: brandKits[0]?.website || 'WWW.YOURBRAND.COM',
-    bgColor: brandKits[0]?.primaryColor || '#0B2D6B',
-    accentColor: brandKits[0]?.accentColor || '#F4B400',
+    footerText: 'WWW.YOURBRAND.COM',
+    bgColor: '#0B2D6B',
+    accentColor: '#F4B400',
     textColor: '#FFFFFF',
     fontFamily: 'Plus Jakarta Sans',
     headlineSize: mode === 'poster' ? 76 : 68,
@@ -475,14 +473,14 @@ const LOGO_STYLES = [
   'Combination',
 ];
 
-export function LogoMakerStudioView({ brandKits }: { brandKits: BrandKitDoc[] }) {
+export function LogoMakerStudioView() {
   const { user, refreshBilling, requireCreditsOrPromptPayment } = useAuth();
-  const [businessName, setBusinessName] = useState(brandKits[0]?.businessName || 'Apex Horizon');
+  const [businessName, setBusinessName] = useState('Apex Horizon');
   const [category, setCategory] = useState('Technology & AI');
   const [description, setDescription] = useState('Precision enterprise logistics and analytics');
   const [style, setStyle] = useState(LOGO_STYLES[0]);
-  const [primaryColor, setPrimaryColor] = useState(brandKits[0]?.primaryColor || '#0B2D6B');
-  const [accentColor, setAccentColor] = useState(brandKits[0]?.accentColor || '#F4B400');
+  const [primaryColor, setPrimaryColor] = useState('#0B2D6B');
+  const [accentColor, setAccentColor] = useState('#F4B400');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -584,27 +582,13 @@ export function LogoMakerStudioView({ brandKits }: { brandKits: BrandKitDoc[] })
     URL.revokeObjectURL(url);
   };
 
-  const handleSaveToBrandKit = async (logoUrl?: string) => {
-    if (!user) return;
-    await saveBrandKitDoc({
-      userId: user.uid,
-      businessName,
-      description,
-      primaryColor,
-      secondaryColor: '#1E90FF',
-      accentColor,
-      logoUrl: logoUrl || '',
-    });
-    setNotice('Saved logo colors and identity to your Brand Kit.');
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-white">AI Logo Maker</h1>
           <p className="text-sm text-slate-400 mt-1">
-            Generate logo concepts, render studio emblems, export clean vector SVGs, and sync to your Brand Kit.
+            Generate logo concepts, render studio emblems, and export clean vector SVGs.
           </p>
         </div>
         <button
@@ -719,13 +703,6 @@ export function LogoMakerStudioView({ brandKits }: { brandKits: BrandKitDoc[] })
                     className="btn-gold px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer"
                   >
                     Render Artwork (4 credits)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSaveToBrandKit(c.renderedUrl)}
-                    className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold cursor-pointer"
-                  >
-                    Save to Brand Kit
                   </button>
                   {c.renderedUrl && (
                     <a

@@ -23,7 +23,7 @@ import {
   VOICE_STYLES,
 } from '../../data/catalog.ts';
 import { apiFetch, uploadMediaFile } from '../../lib/api.ts';
-import { BrandKitDoc, saveProjectDoc } from '../../lib/firestoreRepo.ts';
+import { saveProjectDoc } from '../../lib/firestoreRepo.ts';
 import { useAuth } from '../../context/AuthContext.tsx';
 
 export interface VideoScene {
@@ -79,7 +79,6 @@ export interface VideoJob {
 }
 
 interface VideoStudioProps {
-  brandKits: BrandKitDoc[];
   seedPrompt?: string;
   seedScript?: string;
   initialJobId?: string;
@@ -97,7 +96,6 @@ const PHASE_STEPS: Array<{ key: VideoJob['phase']; label: string }> = [
 ];
 
 export function VideoStudio({
-  brandKits,
   seedPrompt,
   seedScript,
   initialJobId,
@@ -126,7 +124,6 @@ export function VideoStudio({
   const [callToAction, setCallToAction] = useState('Shop Now at Our Store');
   const [website, setWebsite] = useState('');
   const [userScript, setUserScript] = useState(seedScript || '');
-  const [selectedKitId, setSelectedKitId] = useState<string>('');
   const [productUploadUrl, setProductUploadUrl] = useState<string>('');
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
@@ -154,15 +151,6 @@ export function VideoStudio({
       setCreationMethod('Script-to-video');
     }
   }, [seedScript]);
-
-  // Apply selected brand kit
-  const selectedKit = brandKits.find((k) => k.id === selectedKitId);
-  useEffect(() => {
-    if (selectedKit) {
-      if (!businessName) setBusinessName(selectedKit.businessName);
-      if (!website && selectedKit.website) setWebsite(selectedKit.website);
-    }
-  }, [selectedKitId]);
 
   // Backend credit estimate
   useEffect(() => {
@@ -282,7 +270,7 @@ export function VideoStudio({
         method: 'POST',
         body: JSON.stringify({
           title: title.trim() || 'Commercial Video Campaign',
-          businessName: businessName.trim() || selectedKit?.businessName || 'Brand',
+          businessName: businessName.trim() || 'Brand',
           productName: productName.trim() || 'Featured Product',
           productDescription: productDescription.trim() || productName.trim(),
           objective,
@@ -303,15 +291,6 @@ export function VideoStudio({
           website,
           userScript,
           productUploadUrl,
-          brandKit: selectedKit
-            ? {
-                primaryColor: selectedKit.primaryColor,
-                secondaryColor: selectedKit.secondaryColor,
-                accentColor: selectedKit.accentColor,
-                website: selectedKit.website,
-                logoUrl: selectedKit.logoUrl,
-              }
-            : undefined,
         }),
       });
 
@@ -508,33 +487,16 @@ export function VideoStudio({
         <div className="grid xl:grid-cols-12 gap-6 items-start">
           {/* Brief Form */}
           <form onSubmit={handleStartProduction} className="xl:col-span-7 glass-surface rounded-2xl p-6 space-y-5">
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Advertising Title</label>
-                <input
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-xl bg-[#040C1E] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:border-[#F4B400] focus:outline-none"
-                  placeholder="e.g. Summer Flagship Launch"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Apply Brand Kit</label>
-                <select
-                  value={selectedKitId}
-                  onChange={(e) => setSelectedKitId(e.target.value)}
-                  className="w-full rounded-xl bg-[#040C1E] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:border-[#F4B400] focus:outline-none"
-                >
-                  <option value="">No Brand Kit</option>
-                  {brandKits.map((k) => (
-                    <option key={k.id} value={k.id}>
-                      {k.businessName}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-1.5">Advertising Title</label>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full rounded-xl bg-[#040C1E] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:border-[#F4B400] focus:outline-none"
+                placeholder="e.g. Summer Flagship Launch"
+              />
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">

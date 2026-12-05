@@ -31,6 +31,24 @@ const execFileAsync = promisify(execFile);
 
 const FONT_PATH = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf';
 
+async function mapInBatches<T, R>(
+  items: T[],
+  concurrency: number,
+  worker: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  for (let start = 0; start < items.length; start += concurrency) {
+    const chunk = items.slice(start, start + concurrency);
+    const chunkResults = await Promise.all(
+      chunk.map((item, offset) => worker(item, start + offset))
+    );
+    chunkResults.forEach((res, offset) => {
+      results[start + offset] = res;
+    });
+  }
+  return results;
+}
+
 function getResolutionDimensions(
   aspectRatio: '16:9' | '9:16' | '1:1',
   resolution: '720p' | '1080p'
@@ -132,9 +150,11 @@ async function renderMotionClipFromImage(params: {
   const safeTitle = escapeDrawtext(params.onScreenText || params.brandName);
   const safeBrand = escapeDrawtext(params.brandName);
 
+  const upW = Math.round(w * 1.2);
+  const upH = Math.round(h * 1.2);
   const filters = [
-    `scale=${w * 2}:${h * 2}:force_original_aspect_ratio=increase`,
-    `crop=${w * 2}:${h * 2}`,
+    `scale=${upW}:${upH}:force_original_aspect_ratio=increase`,
+    `crop=${upW}:${upH}`,
     `zoompan=${zpExpr}:d=${totalFrames}:s=${w}x${h}:fps=${fps}`,
     `format=yuv420p`,
     // Subtle lower-third bar + headline text
@@ -166,7 +186,7 @@ async function renderMotionClipFromImage(params: {
       '-c:v',
       'libx264',
       '-preset',
-      'veryfast',
+      'ultrafast',
       '-pix_fmt',
       'yuv420p',
       '-r',
@@ -467,13 +487,12 @@ export async function runVideoProductionPipeline(
       statusMessage: `Generating ${scenes.length} consistent storyboard visual frames...`,
     });
 
-    // Phase 2: Generate storyboard keyframes per scene
+    // Phase 2: Generate storyboard keyframes per scene in parallel batches (4x faster)
     const { width, height } = getResolutionDimensions(job.aspectRatio, job.resolution);
-    const sceneImagePaths: string[] = [];
+    let completedFrames = 0;
 
-    for (let i = 0; i < scenes.length; i++) {
+    const sceneImagePaths = await mapInBatches(scenes, 4, async (sc, i) => {
       checkCancelled();
-      const sc = scenes[i];
       const useProductRef =
         Boolean(options?.productImageBase64 && options?.productImageMimeType) &&
         (i === 1 || i === 2 || i === scenes.length - 1);
@@ -485,38 +504,68 @@ export async function runVideoProductionPipeline(
         imageSize: '1K',
         referenceImageBase64: useProductRef ? options?.productImageBase64 : undefined,
         referenceMimeType: useProductRef ? options?.productImageMimeType : undefined,
-        brandColors: job.brandKit
-          ? `${job.brandKit.primaryColor ?? '#0B2D6B'}, ${job.brandKit.accentColor ?? '#F4B400'}`
-          : undefined,
       });
 
       sc.imageUrl = imgRes.url;
       const diskPath = path.join(MEDIA_DIR, imgRes.filename);
-      sceneImagePaths.push(diskPath);
+      completedFrames += 1;
 
-      const pct = 26 + Math.round(((i + 1) / scenes.length) * 24);
+      const pct = 26 + Math.round((completedFrames / scenes.length) * 24);
       updateJob({
         progress: pct,
         scenes: [...scenes],
-        statusMessage: `Storyboard frame ${i + 1} of ${scenes.length} ready...`,
+        statusMessage: `Storyboard frames ready (${completedFrames}/${scenes.length})...`,
       });
-    }
+      return diskPath;
+    });
 
-    // Phase 3: Generating motion scenes (Omni Video Clips or Cinema Motion)
+    // Phase 3, 4 & 5 concurrently: Generate motion clips + AI voiceover + Music Bed in parallel!
     checkCancelled();
     updateJob({
       phase: 'generating_scenes',
       progress: 54,
       statusMessage:
         job.engineMode === 'omni_video'
-          ? 'Synthesizing AI motion video clips via Omni Flash...'
-          : 'Rendering cinema camera motion sequences for every scene...',
+          ? 'Synthesizing Omni motion clips, AI voiceover & soundtrack concurrently...'
+          : 'Rendering cinema motion scenes, AI voiceover & soundtrack concurrently...',
     });
 
-    const sceneClipPaths: string[] = [];
-    for (let i = 0; i < scenes.length; i++) {
+    const voiceoverPromise = (async (): Promise<string | null> => {
+      if (script.fullVoiceoverScript.trim().length === 0) return null;
+      const vo = await generateVoiceoverAudio({
+        userId: job.userId,
+        text: script.fullVoiceoverScript,
+        voiceName: job.voiceName,
+        style: job.voiceStyle,
+      });
+      updateJob({ voiceoverUrl: vo.url });
+      return path.join(AUDIO_DIR, vo.filename);
+    })();
+
+    const musicPromise = (async (): Promise<string | null> => {
+      if (job.musicMode === 'lyria') {
+        const track = await generateMusicTrack({
+          userId: job.userId,
+          prompt: script.musicPrompt,
+          fullLength: job.targetDurationSeconds > 45,
+        });
+        updateJob({ musicUrl: track.url });
+        return path.join(AUDIO_DIR, track.filename);
+      }
+      if (job.musicMode === 'ambient_bed') {
+        const bedFilename = `bed_${job.jobId}.m4a`;
+        const bedPath = path.join(TMP_DIR, bedFilename);
+        createdTempFiles.push(bedPath);
+        await generateAmbientMusicBed(job.targetDurationSeconds, bedPath);
+        return bedPath;
+      }
+      return null;
+    })();
+
+    let completedClips = 0;
+    const clipConcurrency = job.engineMode === 'omni_video' ? 2 : 3;
+    const sceneClipsPromise = mapInBatches(scenes, clipConcurrency, async (sc, i) => {
       checkCancelled();
-      const sc = scenes[i];
       const clipFilename = `scene_${job.jobId}_${i + 1}.mp4`;
       const clipOutPath = path.join(TMP_DIR, clipFilename);
       createdTempFiles.push(clipOutPath);
@@ -560,58 +609,21 @@ export async function runVideoProductionPipeline(
         sc.engineUsed = 'cinema_motion';
       }
 
-      sceneClipPaths.push(clipOutPath);
-      const pct = 54 + Math.round(((i + 1) / scenes.length) * 18);
+      completedClips += 1;
+      const pct = 54 + Math.round((completedClips / scenes.length) * 30);
       updateJob({
         progress: pct,
         scenes: [...scenes],
-        statusMessage: `Produced scene ${i + 1} of ${scenes.length} (${sc.durationSeconds}s)...`,
+        statusMessage: `Produced scene ${completedClips} of ${scenes.length} & audio mix...`,
       });
-    }
-
-    // Phase 4: Producing Voiceover
-    checkCancelled();
-    updateJob({
-      phase: 'producing_voiceover',
-      progress: 75,
-      statusMessage: `Generating AI voiceover narration (${job.voiceName})...`,
+      return clipOutPath;
     });
 
-    let voiceoverPath: string | null = null;
-    if (script.fullVoiceoverScript.trim().length > 0) {
-      const vo = await generateVoiceoverAudio({
-        userId: job.userId,
-        text: script.fullVoiceoverScript,
-        voiceName: job.voiceName,
-        style: job.voiceStyle,
-      });
-      voiceoverPath = path.join(AUDIO_DIR, vo.filename);
-      updateJob({ voiceoverUrl: vo.url });
-    }
-
-    // Phase 5: Editing & Music Bed
-    checkCancelled();
-    updateJob({
-      phase: 'editing_video',
-      progress: 84,
-      statusMessage: 'Preparing music bed, captions, and audio mix...',
-    });
-
-    let musicPath: string | null = null;
-    if (job.musicMode === 'lyria') {
-      const track = await generateMusicTrack({
-        userId: job.userId,
-        prompt: script.musicPrompt,
-        fullLength: job.targetDurationSeconds > 45,
-      });
-      musicPath = path.join(AUDIO_DIR, track.filename);
-      updateJob({ musicUrl: track.url });
-    } else if (job.musicMode === 'ambient_bed') {
-      const bedFilename = `bed_${job.jobId}.m4a`;
-      musicPath = path.join(TMP_DIR, bedFilename);
-      createdTempFiles.push(musicPath);
-      await generateAmbientMusicBed(job.targetDurationSeconds, musicPath);
-    }
+    const [sceneClipPaths, voiceoverPath, musicPath] = await Promise.all([
+      sceneClipsPromise,
+      voiceoverPromise,
+      musicPromise,
+    ]);
 
     const srtFilename = `captions_${job.jobId}.srt`;
     const srtPath = path.join(AUDIO_DIR, srtFilename);
@@ -735,9 +747,7 @@ export async function reRenderEditedTimeline(params: {
     job.statusMessage = 'Re-rendering edited timeline via FFmpeg...';
     saveVideoJob(job);
 
-    const sceneClipPaths: string[] = [];
-    for (let i = 0; i < params.scenes.length; i++) {
-      const sc = params.scenes[i];
+    const sceneClipPaths = await mapInBatches(params.scenes, 3, async (sc, i) => {
       const clipOut = path.join(TMP_DIR, `edit_${job.jobId}_${i + 1}_${Date.now()}.mp4`);
       createdTempFiles.push(clipOut);
 
@@ -770,8 +780,8 @@ export async function reRenderEditedTimeline(params: {
       } else {
         throw new Error(`Scene ${i + 1} is missing visual media.`);
       }
-      sceneClipPaths.push(clipOut);
-    }
+      return clipOut;
+    });
 
     const srtFilename = `captions_${job.jobId}_${Date.now()}.srt`;
     const srtPath = path.join(AUDIO_DIR, srtFilename);

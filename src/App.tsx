@@ -13,7 +13,7 @@ function AppRouter() {
   const { user, unverifiedUser, authReady, authError, openAuthModal } = useAuth();
   const [pathname, setPathname] = useState(() => window.location.pathname || '/');
   const [inWorkspace, setInWorkspace] = useState(false);
-  const [targetSection, setTargetSection] = useState<WorkspaceSection>('dashboard');
+  const [targetSection, setTargetSection] = useState<WorkspaceSection>('video');
   const [seedPrompt, setSeedPrompt] = useState<string | undefined>(undefined);
 
   useEffect(() => {

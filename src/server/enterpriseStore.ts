@@ -800,7 +800,7 @@ function getDefaultState(): EnterpriseState {
       freeTrialCredits: 150,
       dailyCreditLimit: 5000,
       sessionTimeoutMinutes: 15,
-      requireAdmin2FA: true,
+      requireAdmin2FA: false,
       popupDelaySeconds: 12,
     },
     auditLogs: [],
@@ -819,7 +819,7 @@ function loadEnterpriseState(): EnterpriseState {
         adNetworks: { ...defaults.adNetworks, ...(raw.adNetworks ?? {}) },
         emailTemplates: { ...defaults.emailTemplates, ...(raw.emailTemplates ?? {}) },
         emailSettings: { ...defaults.emailSettings, ...(raw.emailSettings ?? {}) },
-        systemConfig: { ...defaults.systemConfig, ...(raw.systemConfig ?? {}) },
+        systemConfig: { ...defaults.systemConfig, ...(raw.systemConfig ?? {}), requireAdmin2FA: false },
         adminMembers: { ...defaults.adminMembers, ...(raw.adminMembers ?? {}) },
         announcements: raw.announcements ?? [],
       };

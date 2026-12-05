@@ -26,18 +26,15 @@ import {
   Upload,
 } from 'lucide-react';
 import { CURATED_TEMPLATES, PRICING_TIERS } from '../../data/catalog.ts';
-import { apiFetch, uploadMediaFile } from '../../lib/api.ts';
+import { apiFetch } from '../../lib/api.ts';
 import {
-  BrandKitDoc,
   ProjectDoc,
   SupportTicketDoc,
   TemplateDoc,
   createSupportTicketDoc,
-  deleteBrandKitDoc,
   deleteProjectDoc,
   fetchPublishedTemplates,
   patchProjectDoc,
-  saveBrandKitDoc,
   saveProjectDoc,
   saveTemplateDocAdmin,
   subscribeUserSupportTickets,
@@ -53,7 +50,6 @@ import {
 import { useAuth } from '../../context/AuthContext.tsx';
 
 export type WorkspaceSection =
-  | 'dashboard'
   | 'video'
   | 'image'
   | 'poster'
@@ -66,11 +62,9 @@ export type WorkspaceSection =
   | 'marketing'
   | 'templates'
   | 'projects'
-  | 'brandkit'
   | 'billing'
   | 'settings'
-  | 'advertiser'
-  | 'seo';
+  | 'advertiser';
 
 const CREDIT_PACK_CATALOG = [
   { id: 'pack_300', name: 'Starter Boost', credits: 300, priceUsd: 19 },
@@ -84,217 +78,7 @@ function downloadUrlWithAttachment(url: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// 1. User Dashboard Overview
-// ---------------------------------------------------------------------------
-export function DashboardHomeView({
-  projects,
-  brandKits,
-  onNavigate,
-  onOpenVideoJob,
-}: {
-  projects: ProjectDoc[];
-  brandKits: BrandKitDoc[];
-  onNavigate: (section: WorkspaceSection, seedPrompt?: string) => void;
-  onOpenVideoJob: (jobId: string) => void;
-}) {
-  const { account, storageMb, geminiConfigured, user, requireCreditsOrPromptPayment } = useAuth();
-
-  const videoCount = Math.max(
-    account?.totalVideos ?? 0,
-    projects.filter((p) => p.type === 'video' && !p.isArchived).length
-  );
-  const imageCount = Math.max(
-    account?.totalImages ?? 0,
-    projects.filter((p) => ['image', 'poster', 'banner', 'product_ad', 'logo'].includes(p.type) && !p.isArchived).length
-  );
-  const recentProjects = projects.filter((p) => !p.isArchived).slice(0, 6);
-
-  return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl lg:text-3xl font-bold text-white">
-            Welcome back, {account?.displayName || user?.displayName || 'Creator'}
-          </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Plan: <span className="text-white font-medium capitalize">{account?.plan || 'free'}</span> · Credits remaining:{' '}
-            <span className="font-mono-num text-[#F4B400] font-semibold">{account?.creditsBalance ?? 0}</span> · Brand Kits:{' '}
-            <span className="font-mono-num text-white">{brandKits.length}</span>
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              if (!requireCreditsOrPromptPayment(1, 'create a new 60–180s commercial video')) return;
-              onNavigate('video');
-            }}
-            className="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
-          >
-            <Film className="w-4 h-4" />
-            New 60–180s Video Ad
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (!requireCreditsOrPromptPayment(1, 'create a new AI image ad')) return;
-              onNavigate('image');
-            }}
-            className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-sm font-medium text-white inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
-          >
-            <ImageIcon className="w-4 h-4 text-[#1E90FF]" />
-            New Image Ad
-          </button>
-        </div>
-      </div>
-
-      {!geminiConfigured && (
-        <div className="rounded-xl border border-[#F4B400]/40 bg-[#F4B400]/10 p-4 text-sm text-[#F4B400]">
-          Gemini AI key is not yet configured on the server. Add <code>GEMINI_API_KEY</code> in AI Studio Settings → Secrets to activate live AI generation.
-        </div>
-      )}
-
-      {/* Key Metrics */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {[
-          { label: 'Available Credits', value: String(account?.creditsBalance ?? 0), sub: `Plan · ${(account?.plan || 'free').toUpperCase()}` },
-          { label: 'Videos Produced', value: String(videoCount), sub: '60s – 180s commercial spots' },
-          { label: 'Images & Designs', value: String(imageCount), sub: 'Ads, posters, banners & logos' },
-          { label: 'Cloud Media Storage', value: `${storageMb.toFixed(1)} MB`, sub: `${projects.length} saved projects` },
-        ].map((stat) => (
-          <div key={stat.label} className="glass-surface rounded-2xl p-5 space-y-2">
-            <p className="text-xs text-slate-400 font-medium">{stat.label}</p>
-            <p className="font-mono-num text-2xl font-bold text-white">{stat.value}</p>
-            <p className="text-xs text-slate-400">{stat.sub}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Creative Studios Launchpad */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-white">Launch an AI Studio</h2>
-          <button
-            type="button"
-            onClick={() => onNavigate('templates')}
-            className="text-xs font-semibold text-[#F4B400] hover:underline cursor-pointer"
-          >
-            Browse Templates
-          </button>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {[
-            { id: 'video' as WorkspaceSection, label: 'AI Video Studio', sub: '60–180s commercials', icon: Film, accent: 'text-[#F4B400]' },
-            { id: 'image' as WorkspaceSection, label: 'AI Image Studio', sub: 'Product & lifestyle ads', icon: ImageIcon, accent: 'text-[#1E90FF]' },
-            { id: 'poster' as WorkspaceSection, label: 'Poster Designer', sub: 'Canvas & print exports', icon: Layers, accent: 'text-[#8A2BE2]' },
-            { id: 'banner' as WorkspaceSection, label: 'Banner Designer', sub: 'Web & social covers', icon: Sparkles, accent: 'text-[#1E90FF]' },
-            { id: 'logo' as WorkspaceSection, label: 'AI Logo Maker', sub: 'Concepts & vector SVG', icon: Palette, accent: 'text-[#F4B400]' },
-            { id: 'product' as WorkspaceSection, label: 'Product Ad Studio', sub: 'Photo-to-campaign', icon: Upload, accent: 'text-[#1E90FF]' },
-            { id: 'social' as WorkspaceSection, label: 'Social Media Ads', sub: '9 network formats', icon: Share2, accent: 'text-[#8A2BE2]' },
-            { id: 'script' as WorkspaceSection, label: 'AI Script Writer', sub: 'Timed commercial scripts', icon: Edit3, accent: 'text-[#F4B400]' },
-            { id: 'voice' as WorkspaceSection, label: 'Voiceover & Music', sub: 'Studio TTS & Lyria', icon: Mic, accent: 'text-[#1E90FF]' },
-            { id: 'marketing' as WorkspaceSection, label: 'Marketing Strategist', sub: 'Hooks, copy & launch plans', icon: Megaphone, accent: 'text-[#8A2BE2]' },
-          ].map((tool) => (
-            <button
-              key={tool.id}
-              type="button"
-              onClick={() => onNavigate(tool.id)}
-              className="text-left glass-surface rounded-xl p-4 hover:border-[#1E90FF]/60 transition-colors cursor-pointer space-y-2"
-            >
-              <tool.icon className={`w-5 h-5 ${tool.accent}`} />
-              <div>
-                <p className="font-semibold text-sm text-white">{tool.label}</p>
-                <p className="text-xs text-slate-400 mt-0.5">{tool.sub}</p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Recent Projects */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-white">Recent Projects</h2>
-          <button
-            type="button"
-            onClick={() => onNavigate('projects')}
-            className="text-xs font-semibold text-[#1E90FF] hover:underline cursor-pointer"
-          >
-            View All Projects & Downloads
-          </button>
-        </div>
-        {recentProjects.length === 0 ? (
-          <div className="glass-surface rounded-2xl p-8 text-center space-y-3">
-            <p className="text-sm text-slate-300">No saved projects yet. Generate your first 60–180s commercial or visual campaign to see it here.</p>
-            <button
-              type="button"
-              onClick={() => {
-                if (!requireCreditsOrPromptPayment(1, 'create your first commercial video')) return;
-                onNavigate('video');
-              }}
-              className="btn-gold px-5 py-2 rounded-xl text-xs font-bold cursor-pointer"
-            >
-              Create First Video Ad
-            </button>
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {recentProjects.map((proj) => (
-              <div key={proj.id} className="glass-surface rounded-2xl overflow-hidden flex flex-col">
-                <div className="aspect-video bg-[#071636] overflow-hidden relative">
-                  {proj.thumbnailUrl ? (
-                    <img
-                      src={proj.thumbnailUrl}
-                      alt={proj.title}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-500 text-xs">
-                      {proj.type.toUpperCase()} ASSET
-                    </div>
-                  )}
-                </div>
-                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                  <div>
-                    <p className="text-xs text-slate-400">
-                      {proj.type.replace('_', ' ')} · {proj.status}
-                      {proj.actualDurationSeconds ? ` · ${proj.actualDurationSeconds}s` : ''}
-                    </p>
-                    <h3 className="font-semibold text-sm text-white mt-1 truncate">{proj.title}</h3>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {proj.jobId && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenVideoJob(proj.jobId!)}
-                        className="flex-1 py-2 rounded-lg bg-[#1E90FF]/20 hover:bg-[#1E90FF]/30 text-xs font-semibold text-[#1E90FF] cursor-pointer"
-                      >
-                        Open Editor
-                      </button>
-                    )}
-                    {proj.outputUrl && (
-                      <a
-                        href={downloadUrlWithAttachment(proj.outputUrl)}
-                        className="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium text-white inline-flex items-center gap-1"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        Download
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// 2. Projects & Downloads Center
+// 1. Projects & Downloads Center
 // ---------------------------------------------------------------------------
 export function ProjectsAndDownloadsView({
   projects,
@@ -692,352 +476,7 @@ export function ProjectsAndDownloadsView({
 }
 
 // ---------------------------------------------------------------------------
-// 3. Brand Kit Manager
-// ---------------------------------------------------------------------------
-export function BrandKitView({ brandKits }: { brandKits: BrandKitDoc[] }) {
-  const { user } = useAuth();
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [businessName, setBusinessName] = useState('');
-  const [tagline, setTagline] = useState('');
-  const [description, setDescription] = useState('');
-  const [primaryColor, setPrimaryColor] = useState('#0B2D6B');
-  const [secondaryColor, setSecondaryColor] = useState('#1E90FF');
-  const [accentColor, setAccentColor] = useState('#F4B400');
-  const [fontDisplay, setFontDisplay] = useState('Plus Jakarta Sans');
-  const [fontBody, setFontBody] = useState('DM Sans');
-  const [logoUrl, setLogoUrl] = useState('');
-  const [website, setWebsite] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [socialHandle, setSocialHandle] = useState('');
-  const [guidelines, setGuidelines] = useState('');
-  const [uploading, setUploading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
-
-  const resetForm = () => {
-    setEditingId(null);
-    setBusinessName('');
-    setTagline('');
-    setDescription('');
-    setPrimaryColor('#0B2D6B');
-    setSecondaryColor('#1E90FF');
-    setAccentColor('#F4B400');
-    setFontDisplay('Plus Jakarta Sans');
-    setFontBody('DM Sans');
-    setLogoUrl('');
-    setWebsite('');
-    setContactEmail('');
-    setSocialHandle('');
-    setGuidelines('');
-  };
-
-  const loadKit = (kit: BrandKitDoc) => {
-    setEditingId(kit.id);
-    setBusinessName(kit.businessName);
-    setTagline(kit.tagline || '');
-    setDescription(kit.description || '');
-    setPrimaryColor(kit.primaryColor || '#0B2D6B');
-    setSecondaryColor(kit.secondaryColor || '#1E90FF');
-    setAccentColor(kit.accentColor || '#F4B400');
-    setFontDisplay(kit.fontDisplay || 'Plus Jakarta Sans');
-    setFontBody(kit.fontBody || 'DM Sans');
-    setLogoUrl(kit.logoUrl || '');
-    setWebsite(kit.website || '');
-    setContactEmail(kit.contactEmail || '');
-    setSocialHandle(kit.socialHandle || '');
-    setGuidelines(kit.guidelines || '');
-  };
-
-  const handleUploadLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      const up = await uploadMediaFile(file);
-      setLogoUrl(up.url);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !businessName.trim()) return;
-    setSaving(true);
-    setStatusMsg(null);
-    try {
-      await saveBrandKitDoc({
-        id: editingId || undefined,
-        userId: user.uid,
-        businessName: businessName.trim(),
-        tagline,
-        description,
-        primaryColor,
-        secondaryColor,
-        accentColor,
-        fontDisplay,
-        fontBody,
-        logoUrl,
-        website,
-        contactEmail,
-        socialHandle,
-        guidelines,
-      });
-      setStatusMsg('Brand Kit saved and ready across all studios.');
-      resetForm();
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <div className="grid lg:grid-cols-12 gap-8">
-      <div className="lg:col-span-7">
-        <form onSubmit={handleSave} className="glass-surface rounded-2xl p-6 space-y-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="font-display text-2xl font-bold text-white">
-                {editingId ? 'Edit Brand Kit' : 'Create Brand Kit'}
-              </h1>
-              <p className="text-xs text-slate-400 mt-1">
-                Apply consistent colors, fonts, logos, and tone across video, image, and poster generators.
-              </p>
-            </div>
-            {editingId && (
-              <button
-                type="button"
-                onClick={resetForm}
-                className="text-xs text-slate-400 hover:text-white cursor-pointer"
-              >
-                New Kit
-              </button>
-            )}
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <label className="block space-y-1.5">
-              <span className="text-xs text-slate-300">Business Name *</span>
-              <input
-                type="text"
-                required
-                value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                placeholder="e.g., Atelier Lumiere"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white"
-              />
-            </label>
-            <label className="block space-y-1.5">
-              <span className="text-xs text-slate-300">Tagline</span>
-              <input
-                type="text"
-                value={tagline}
-                onChange={(e) => setTagline(e.target.value)}
-                placeholder="e.g., Crafted for modern rituals"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white"
-              />
-            </label>
-          </div>
-
-          <label className="block space-y-1.5">
-            <span className="text-xs text-slate-300">Brand Description</span>
-            <textarea
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe what your company sells and who it serves..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white"
-            />
-          </label>
-
-          <div className="grid grid-cols-3 gap-4">
-            {[
-              ['Primary Color', primaryColor, setPrimaryColor],
-              ['Secondary Color', secondaryColor, setSecondaryColor],
-              ['Accent Color', accentColor, setAccentColor],
-            ].map(([label, val, setter]) => (
-              <label key={label as string} className="block space-y-1.5">
-                <span className="text-xs text-slate-300">{label as string}</span>
-                <div className="flex items-center gap-2 bg-[#040C1E] border border-white/15 rounded-xl px-2.5 py-1.5">
-                  <input
-                    type="color"
-                    value={val as string}
-                    onChange={(e) => (setter as React.Dispatch<React.SetStateAction<string>>)(e.target.value)}
-                    className="w-7 h-7 rounded border-0 bg-transparent cursor-pointer"
-                  />
-                  <span className="font-mono-num text-xs text-slate-300">{val as string}</span>
-                </div>
-              </label>
-            ))}
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <label className="block space-y-1.5">
-              <span className="text-xs text-slate-300">Display Font</span>
-              <select
-                value={fontDisplay}
-                onChange={(e) => setFontDisplay(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white"
-              >
-                <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
-                <option value="Inter">Inter</option>
-                <option value="Playfair Display">Playfair Display</option>
-                <option value="Montserrat">Montserrat</option>
-              </select>
-            </label>
-            <label className="block space-y-1.5">
-              <span className="text-xs text-slate-300">Body Font</span>
-              <select
-                value={fontBody}
-                onChange={(e) => setFontBody(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white"
-              >
-                <option value="DM Sans">DM Sans</option>
-                <option value="Inter">Inter</option>
-                <option value="Roboto">Roboto</option>
-              </select>
-            </label>
-          </div>
-
-          <div className="grid sm:grid-cols-3 gap-4">
-            <label className="block space-y-1.5">
-              <span className="text-xs text-slate-300">Website</span>
-              <input
-                type="text"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-                placeholder="https://example.com"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white"
-              />
-            </label>
-            <label className="block space-y-1.5">
-              <span className="text-xs text-slate-300">Contact Email</span>
-              <input
-                type="email"
-                value={contactEmail}
-                onChange={(e) => setContactEmail(e.target.value)}
-                placeholder="hello@example.com"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white"
-              />
-            </label>
-            <label className="block space-y-1.5">
-              <span className="text-xs text-slate-300">Social Handle</span>
-              <input
-                type="text"
-                value={socialHandle}
-                onChange={(e) => setSocialHandle(e.target.value)}
-                placeholder="@yourbrand"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white"
-              />
-            </label>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-medium text-white cursor-pointer self-start">
-              <Upload className="w-4 h-4 text-[#F4B400]" />
-              {uploading ? 'Uploading Logo...' : 'Upload Brand Logo'}
-              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleUploadLogo} className="hidden" />
-            </label>
-            {logoUrl && (
-              <img
-                src={logoUrl}
-                alt="Brand Logo"
-                referrerPolicy="no-referrer"
-                className="w-12 h-12 rounded-lg object-contain bg-white/5 border border-white/10 p-1"
-              />
-            )}
-          </div>
-
-          <label className="block space-y-1.5">
-            <span className="text-xs text-slate-300">Advertising Voice & Style Guidelines</span>
-            <textarea
-              rows={2}
-              value={guidelines}
-              onChange={(e) => setGuidelines(e.target.value)}
-              placeholder="Tone rules, prohibited claims, target demographic notes..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#040C1E] border border-white/15 text-sm text-white"
-            />
-          </label>
-
-          {statusMsg && <p className="text-xs text-emerald-400">{statusMsg}</p>}
-
-          <button
-            type="submit"
-            disabled={saving}
-            className="btn-gold px-6 py-3 rounded-xl text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
-          >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-            {editingId ? 'Update Brand Kit' : 'Save Brand Kit'}
-          </button>
-        </form>
-      </div>
-
-      <div className="lg:col-span-5 space-y-4">
-        <h2 className="font-display text-lg font-bold text-white">Saved Brand Kits ({brandKits.length})</h2>
-        {brandKits.length === 0 ? (
-          <div className="glass-surface rounded-2xl p-8 text-sm text-slate-400 text-center">
-            No Brand Kits created yet. Save one on the left to reuse it in Video, Image, and Poster studios.
-          </div>
-        ) : (
-          brandKits.map((kit) => (
-            <div key={kit.id} className="glass-surface rounded-2xl p-5 space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  {kit.logoUrl ? (
-                    <img
-                      src={kit.logoUrl}
-                      alt={kit.businessName}
-                      referrerPolicy="no-referrer"
-                      className="w-11 h-11 rounded-lg object-contain bg-white/5 border border-white/10 p-1"
-                    />
-                  ) : (
-                    <div
-                      className="w-11 h-11 rounded-lg flex items-center justify-center font-bold text-white"
-                      style={{ backgroundColor: kit.primaryColor }}
-                    >
-                      {kit.businessName.slice(0, 2).toUpperCase()}
-                    </div>
-                  )}
-                  <div>
-                    <h3 className="font-semibold text-white">{kit.businessName}</h3>
-                    {kit.tagline && <p className="text-xs text-slate-400">{kit.tagline}</p>}
-                  </div>
-                </div>
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => loadKit(kit)}
-                    className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-white cursor-pointer"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteBrandKitDoc(kit.id)}
-                    className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                {[kit.primaryColor, kit.secondaryColor, kit.accentColor].map((c, idx) => (
-                  <div key={idx} className="flex items-center gap-1.5 text-xs font-mono-num text-slate-300">
-                    <span className="w-4 h-4 rounded border border-white/20" style={{ backgroundColor: c }} />
-                    {c}
-                  </div>
-                ))}
-              </div>
-              {kit.website && <p className="text-xs text-slate-400">{kit.website} · {kit.socialHandle}</p>}
-            </div>
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// 4. Templates Marketplace
+// 2. Templates Marketplace
 // ---------------------------------------------------------------------------
 export function TemplatesMarketplaceView({
   onUseTemplate,
@@ -1246,7 +685,7 @@ export function TemplatesMarketplaceView({
 // 5. Subscription, Credits & Billing Ledger
 // ---------------------------------------------------------------------------
 export function BillingAndCreditsView() {
-  const { account, transactions, invoices, openPaymentModal } = useAuth();
+  const { account, isUnlimitedFree, transactions, invoices, openPaymentModal } = useAuth();
   const [annual, setAnnual] = useState(false);
 
   return (
@@ -1255,8 +694,14 @@ export function BillingAndCreditsView() {
         <div>
           <h1 className="font-display text-2xl font-bold text-white">Subscription & AI Credits</h1>
           <p className="text-sm text-slate-400 mt-1">
-            Current Plan: <span className="text-white font-semibold capitalize">{account?.plan || 'free'}</span> · Balance:{' '}
-            <span className="font-mono-num text-[#F4B400] font-semibold">{account?.creditsBalance ?? 0} credits</span>
+            Current Plan:{' '}
+            <span className="text-white font-semibold capitalize">
+              {isUnlimitedFree ? 'Unlimited Free Forever' : account?.plan || 'free'}
+            </span>{' '}
+            · Balance:{' '}
+            <span className="font-mono-num text-[#F4B400] font-semibold">
+              {isUnlimitedFree ? 'Unlimited' : `${account?.creditsBalance ?? 0} credits`}
+            </span>
           </p>
         </div>
 
@@ -1282,12 +727,37 @@ export function BillingAndCreditsView() {
         </div>
       </div>
 
+      {isUnlimitedFree && (
+        <div className="rounded-2xl bg-emerald-500/15 border border-emerald-400/40 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="font-display font-bold text-emerald-300 text-base">
+              Unlimited Free Creation Forever Active
+            </p>
+            <p className="text-xs text-slate-200 mt-0.5">
+              Your account ({account?.email}) has unlimited free AI video, image, poster, banner, logo, script, and audio generation forever with zero credit deductions.
+            </p>
+          </div>
+          <span className="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-200 text-xs font-bold whitespace-nowrap">
+            VIP Unlimited Access
+          </span>
+        </div>
+      )}
+
       {/* Plan Tiers */}
       <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-4">
         {PRICING_TIERS.map((tier) => {
           const isCurrent = account?.plan === tier.id;
           const displayMonthly = annual ? Math.round(tier.annualUsd / 12) : tier.monthlyUsd;
-          const priceLabel = annual && tier.annualUsd > 0 ? `$${tier.annualUsd}/yr` : `$${tier.monthlyUsd}/mo`;
+          const exactAmountUsd =
+            tier.id === 'free'
+              ? annual
+                ? 290
+                : 29
+              : annual
+              ? tier.annualUsd
+              : tier.monthlyUsd;
+          const priceLabel =
+            annual && tier.annualUsd > 0 ? `$${tier.annualUsd}/yr` : `$${tier.monthlyUsd}/mo`;
           return (
             <div
               key={tier.id}
@@ -1303,6 +773,11 @@ export function BillingAndCreditsView() {
                 <div>
                   <span className="font-mono-num text-2xl font-bold text-white">${displayMonthly}</span>
                   <span className="text-xs text-slate-400"> / mo</span>
+                  {annual && tier.annualUsd > 0 && (
+                    <p className="text-[11px] text-[#F4B400] font-mono-num mt-0.5">
+                      Billed ${tier.annualUsd} annually
+                    </p>
+                  )}
                 </div>
                 <div className="pt-2 border-t border-white/10 text-xs text-slate-300 space-y-1.5">
                   <p className="font-semibold text-white">{tier.credits}</p>
@@ -1316,14 +791,24 @@ export function BillingAndCreditsView() {
                   type="button"
                   onClick={() =>
                     openPaymentModal({
-                      reason: tier.monthlyUsd === 0 && (account?.creditsBalance ?? 0) <= 0 ? 'free_finished' : 'plan_upgrade',
+                      reason:
+                        tier.monthlyUsd === 0 && (account?.creditsBalance ?? 0) <= 0
+                          ? 'create_gate'
+                          : 'plan_upgrade',
                       planId: tier.id === 'free' ? 'starter' : tier.id,
-                      planName: tier.id === 'free' ? 'Upgrade from Free Plan' : tier.name,
-                      priceLabel: tier.id === 'free' ? '$19/mo' : priceLabel,
+                      planName: tier.id === 'free' ? 'Starter' : tier.name,
+                      billingCycle: annual ? 'annual' : 'monthly',
+                      amountUsd: exactAmountUsd,
+                      priceLabel:
+                        tier.id === 'free'
+                          ? annual
+                            ? '$290/yr'
+                            : '$29/mo'
+                          : priceLabel,
                       creditsLabel: tier.credits,
                       message:
                         tier.id === 'free'
-                          ? 'Free Plan includes 150 starter credits. Upgrade via PayPal whenever your credits finish.'
+                          ? 'Free Plan includes 150 starter credits. Select Starter or another paid tier below to pay via PayPal.'
                           : undefined,
                     })
                   }
@@ -1341,10 +826,10 @@ export function BillingAndCreditsView() {
                       : 'Select Free / Upgrade'
                     : isCurrent
                     ? 'Renew via PayPal'
-                    : `Pay with PayPal · ${tier.name}`}
+                    : `Select ${tier.name} · $${exactAmountUsd}`}
                 </button>
                 <a
-                  href="https://www.paypal.com/ncp/payment/E5UA4KSL9FVFU"
+                  href={`https://www.paypal.com/ncp/payment/E5UA4KSL9FVFU?amount=${exactAmountUsd}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block text-center text-[11px] text-[#F4B400] hover:underline"
@@ -1374,6 +859,7 @@ export function BillingAndCreditsView() {
                     reason: 'credit_pack',
                     planId: pack.id,
                     planName: `${pack.name} (${pack.credits} Credits)`,
+                    amountUsd: pack.priceUsd,
                     priceLabel: `$${pack.priceUsd}`,
                   })
                 }
@@ -1510,10 +996,8 @@ export function BillingAndCreditsView() {
 // ---------------------------------------------------------------------------
 export function SettingsAndHelpView({
   projects,
-  brandKits,
 }: {
   projects: ProjectDoc[];
-  brandKits: BrandKitDoc[];
 }) {
   const { user, account, isAdmin, transactions, invoices, logout, emailVerified, consentedMarketing, refreshBilling } = useAuth();
   const [displayName, setDisplayName] = useState(account?.displayName || user?.displayName || '');
@@ -1583,7 +1067,6 @@ export function SettingsAndHelpView({
       exportedAt: new Date().toISOString(),
       account,
       projects,
-      brandKits,
       transactions,
       invoices,
     };
@@ -1701,7 +1184,7 @@ export function SettingsAndHelpView({
         <div className="glass-surface rounded-2xl p-6 space-y-4">
           <h2 className="font-display text-lg font-bold text-white">Data Portability & Session</h2>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Download a complete JSON archive of your saved projects, brand kits, invoices, and credit ledger at any time.
+            Download a complete JSON archive of your saved projects, invoices, and credit ledger at any time.
           </p>
           <div className="flex flex-wrap gap-3">
             <button

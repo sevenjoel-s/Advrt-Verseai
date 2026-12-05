@@ -7,14 +7,12 @@ import {
   FolderOpen,
   Image as ImageIcon,
   Layers,
-  LayoutDashboard,
   LayoutGrid,
   LogOut,
   Megaphone,
   Menu,
   Mic,
   Palette,
-  Search,
   Settings,
   Share2,
   Smartphone,
@@ -25,9 +23,7 @@ import {
 import { AdvrtLogo } from './AdvrtLogo.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import {
-  BrandKitDoc,
   ProjectDoc,
-  subscribeUserBrandKits,
   subscribeUserProjects,
 } from '../lib/firestoreRepo.ts';
 import { VideoStudio } from './studios/VideoStudio.tsx';
@@ -47,15 +43,12 @@ import {
 } from './studios/AudioScriptMarketingStudio.tsx';
 import {
   BillingAndCreditsView,
-  BrandKitView,
-  DashboardHomeView,
   ProjectsAndDownloadsView,
   SettingsAndHelpView,
   TemplatesMarketplaceView,
   WorkspaceSection,
 } from './studios/WorkspaceViews.tsx';
 import { AdvertiserPortalView } from './studios/AdvertiserPortalView.tsx';
-import { SeoPlatformView } from './studios/SeoPlatformView.tsx';
 
 interface NavGroup {
   label: string;
@@ -70,10 +63,8 @@ const BASE_NAV_GROUPS: NavGroup[] = [
   {
     label: 'Workspace',
     items: [
-      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
       { id: 'projects', label: 'My Projects & Downloads', icon: FolderOpen },
       { id: 'templates', label: 'Templates Marketplace', icon: LayoutGrid },
-      { id: 'brandkit', label: 'Brand Kit', icon: Palette },
     ],
   },
   {
@@ -95,7 +86,6 @@ const BASE_NAV_GROUPS: NavGroup[] = [
     label: 'Growth & Distribution',
     items: [
       { id: 'advertiser', label: 'Advertiser Portal', icon: Megaphone },
-      { id: 'seo', label: 'SEO & ASO Studio', icon: Search },
     ],
   },
   {
@@ -108,7 +98,7 @@ const BASE_NAV_GROUPS: NavGroup[] = [
 ];
 
 export function DashboardShell({
-  initialSection = 'dashboard',
+  initialSection = 'video',
   initialSeedPrompt,
   onBackToLanding,
   onOpenDownloadCenter,
@@ -118,7 +108,7 @@ export function DashboardShell({
   onBackToLanding: () => void;
   onOpenDownloadCenter?: () => void;
 }) {
-  const { user, account, logout } = useAuth();
+  const { user, account, isUnlimitedFree, logout } = useAuth();
   const [activeSection, setActiveSection] = useState<WorkspaceSection>(initialSection);
   const [seedPrompt, setSeedPrompt] = useState<string | undefined>(initialSeedPrompt);
   const [seedScript, setSeedScript] = useState<string | undefined>(undefined);
@@ -126,7 +116,6 @@ export function DashboardShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [projects, setProjects] = useState<ProjectDoc[]>([]);
-  const [brandKits, setBrandKits] = useState<BrandKitDoc[]>([]);
 
   useEffect(() => {
     setActiveSection(initialSection);
@@ -139,10 +128,8 @@ export function DashboardShell({
   useEffect(() => {
     if (!user) return;
     const unsubProjects = subscribeUserProjects(user.uid, setProjects);
-    const unsubKits = subscribeUserBrandKits(user.uid, setBrandKits);
     return () => {
       unsubProjects();
-      unsubKits();
     };
   }, [user]);
 
@@ -217,9 +204,11 @@ export function DashboardShell({
       <div className="p-4 border-t border-white/10 space-y-3">
         <div className="rounded-xl bg-[#040C1E] border border-white/10 p-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400 capitalize">{account?.plan || 'free'} Plan</span>
+            <span className="text-slate-400 capitalize">
+              {isUnlimitedFree ? 'Unlimited Free' : `${account?.plan || 'free'} Plan`}
+            </span>
             <span className="font-mono-num font-bold text-[#F4B400]">
-              {account?.creditsBalance ?? 0} cr
+              {isUnlimitedFree ? 'Unlimited' : `${account?.creditsBalance ?? 0} cr`}
             </span>
           </div>
           <button
@@ -227,7 +216,7 @@ export function DashboardShell({
             onClick={() => navigate('billing')}
             className="mt-2 w-full py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-white cursor-pointer"
           >
-            Upgrade / Add Credits
+            {isUnlimitedFree ? 'Unlimited Forever' : 'Upgrade / Add Credits'}
           </button>
         </div>
         <button
@@ -304,7 +293,7 @@ export function DashboardShell({
               onClick={() => navigate('billing')}
               className="px-3.5 py-1.5 rounded-lg bg-[#F4B400]/15 border border-[#F4B400]/40 text-xs font-mono-num font-bold text-[#F4B400] whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {account?.creditsBalance ?? 0} Credits
+              {isUnlimitedFree ? 'Unlimited (Free Forever)' : `${account?.creditsBalance ?? 0} Credits`}
             </button>
 
             <button
@@ -319,42 +308,32 @@ export function DashboardShell({
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
-          {activeSection === 'dashboard' && (
-            <DashboardHomeView
-              projects={projects}
-              brandKits={brandKits}
-              onNavigate={navigate}
-              onOpenVideoJob={openVideoJob}
-            />
-          )}
           {activeSection === 'video' && (
             <VideoStudio
-              brandKits={brandKits}
               seedPrompt={seedPrompt}
               seedScript={seedScript}
               initialJobId={activeVideoJobId}
             />
           )}
           {activeSection === 'image' && (
-            <ImageStudioView brandKits={brandKits} seedPrompt={seedPrompt} />
+            <ImageStudioView seedPrompt={seedPrompt} />
           )}
           {activeSection === 'poster' && (
-            <PosterBannerStudioView mode="poster" brandKits={brandKits} seedPrompt={seedPrompt} />
+            <PosterBannerStudioView mode="poster" seedPrompt={seedPrompt} />
           )}
           {activeSection === 'banner' && (
-            <PosterBannerStudioView mode="banner" brandKits={brandKits} seedPrompt={seedPrompt} />
+            <PosterBannerStudioView mode="banner" seedPrompt={seedPrompt} />
           )}
-          {activeSection === 'logo' && <LogoMakerStudioView brandKits={brandKits} />}
+          {activeSection === 'logo' && <LogoMakerStudioView />}
           {activeSection === 'product' && (
             <ProductAdStudioView
-              brandKits={brandKits}
               onLaunchVideoWithPrompt={(prompt) => {
                 setSeedPrompt(prompt);
                 setActiveSection('video');
               }}
             />
           )}
-          {activeSection === 'social' && <SocialAdsStudioView brandKits={brandKits} />}
+          {activeSection === 'social' && <SocialAdsStudioView />}
           {activeSection === 'script' && (
             <ScriptWriterStudioView
               onSendScriptToVideo={(scriptText) => {
@@ -377,13 +356,11 @@ export function DashboardShell({
               onNavigate={navigate}
             />
           )}
-          {activeSection === 'brandkit' && <BrandKitView brandKits={brandKits} />}
           {activeSection === 'billing' && <BillingAndCreditsView />}
           {activeSection === 'settings' && (
-            <SettingsAndHelpView projects={projects} brandKits={brandKits} />
+            <SettingsAndHelpView projects={projects} />
           )}
           {activeSection === 'advertiser' && <AdvertiserPortalView />}
-          {activeSection === 'seo' && <SeoPlatformView />}
         </main>
       </div>
     </div>

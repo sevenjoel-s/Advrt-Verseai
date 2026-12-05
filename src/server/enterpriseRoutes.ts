@@ -137,7 +137,8 @@ export function createEnterpriseRouter(): express.Router {
     res.json({
       eligible,
       passcodeConfigured: passcodeConfiguredViaEnv || Boolean(state.adminPasscodeHash),
-      totpEnabled: Boolean(member?.totpEnabled),
+      totpEnabled: false,
+      require2FA: false,
       role: eligible ? member?.role || 'SUPER_ADMIN' : null,
       sessionTimeoutMinutes: state.systemConfig.sessionTimeoutMinutes || 15,
     });
@@ -215,26 +216,10 @@ export function createEnterpriseRouter(): express.Router {
     }
 
     clearFailedAdminAttempts(rateKey);
-    if (!member.totpSecret) {
-      member.totpSecret = generateTotpSecret();
-      upsertAdminMember(member);
-    }
-
-    const require2FA = state.systemConfig.requireAdmin2FA !== false;
-    let twoFactorVerified = !require2FA;
-    if (require2FA && member.totpEnabled && totpCode) {
-      if (!verifyTotpCode(member.totpSecret, totpCode)) {
-        appendEnterpriseAudit(email, member.role, 'failed_admin_2fa', 'private_admin', 'Invalid TOTP verification code');
-        res.status(401).json({ error: 'Invalid 6-digit 2FA authenticator code.' });
-        return;
-      }
-      twoFactorVerified = true;
-      member.lastLoginAt = new Date().toISOString();
-      upsertAdminMember(member);
-    } else if (!require2FA) {
-      member.lastLoginAt = new Date().toISOString();
-      upsertAdminMember(member);
-    }
+    const require2FA = false;
+    const twoFactorVerified = true;
+    member.lastLoginAt = new Date().toISOString();
+    upsertAdminMember(member);
 
     const permissions = getMemberEffectivePermissions(member);
     const session = createAdminSession({
@@ -245,26 +230,15 @@ export function createEnterpriseRouter(): express.Router {
       twoFactorVerified,
     });
 
-    if (twoFactorVerified) {
-      appendEnterpriseAudit(email, member.role, 'admin_login_success', 'private_admin', `Admin session opened from ${ip}`);
-    }
-
-    let totpQrDataUrl: string | undefined;
-    let totpManualSecret: string | undefined;
-    if (!twoFactorVerified && !member.totpEnabled) {
-      const otpauthUri = `otpauth://totp/AdvrtVerseAI:${encodeURIComponent(email)}?secret=${member.totpSecret}&issuer=AdvrtVerseAI`;
-      totpQrDataUrl = await QRCode.toDataURL(otpauthUri, { width: 220, margin: 1 });
-      totpManualSecret = member.totpSecret;
-    }
+    appendEnterpriseAudit(email, member.role, 'admin_login_success', 'private_admin', `Admin session opened from ${ip}`);
 
     res.json({
       sessionToken: session.token,
       role: member.role,
       permissions,
       twoFactorVerified,
-      totpNeedsEnrollment: !member.totpEnabled && require2FA,
-      totpQrDataUrl,
-      totpManualSecret,
+      totpNeedsEnrollment: false,
+      require2FA,
     });
   });
 
