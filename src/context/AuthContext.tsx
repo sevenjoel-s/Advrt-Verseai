@@ -248,14 +248,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthModalOpen(false);
   };
 
+  const formatAuthError = (err: unknown, fallback: string): string => {
+    const msg = err instanceof Error ? err.message : fallback;
+    if (msg.includes('auth/operation-not-allowed')) {
+      return 'Email/Password sign-in is not enabled on this Firebase project yet. Use "Continue with Google" below or enable Email/Password in Firebase Console > Authentication.';
+    }
+    if (msg.includes('auth/popup-blocked')) {
+      return 'Your browser blocked the sign-in popup. Allow popups for this site and try "Continue with Google" again.';
+    }
+    return msg;
+  };
+
   const signInWithGoogle = async () => {
     setSigningIn(true);
     setAuthError(null);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Sign-in cancelled or failed.';
-      setAuthError(msg);
+      setAuthError(formatAuthError(err, 'Sign-in cancelled or failed.'));
     } finally {
       setSigningIn(false);
     }
@@ -276,8 +286,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Email sign-in failed.';
-      setAuthError(msg);
+      setAuthError(formatAuthError(err, 'Email sign-in failed.'));
     } finally {
       setSigningIn(false);
     }
@@ -301,8 +310,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setAuthModalView('check_email');
       setAuthModalOpen(true);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Account creation failed.';
-      setAuthError(msg);
+      setAuthError(formatAuthError(err, 'Account creation failed.'));
     } finally {
       suppressNextAuthChangeRef.current = false;
       setSigningIn(false);

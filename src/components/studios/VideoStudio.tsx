@@ -212,24 +212,28 @@ export function VideoStudio({
           setEditableScenes(data.job.scenes);
           await refreshBilling();
           if (user) {
-            await saveProjectDoc({
-              id: `proj_${data.job.jobId}`,
-              userId: user.uid,
-              title: data.job.title,
-              type: 'video',
-              status: 'completed',
-              targetDurationSeconds: data.job.targetDurationSeconds,
-              actualDurationSeconds: data.job.actualDurationSeconds,
-              jobId: data.job.jobId,
-              aspectRatio: data.job.aspectRatio,
-              style: data.job.style,
-              thumbnailUrl: data.job.thumbnailUrl,
-              outputUrl: data.job.finalVideoUrl,
-              summary: data.job.headline || data.job.statusMessage,
-              creditCost: data.job.estimatedCredits,
-              isFavorite: false,
-              isArchived: false,
-            });
+            try {
+              await saveProjectDoc({
+                id: `proj_${data.job.jobId}`,
+                userId: user.uid,
+                title: data.job.title,
+                type: 'video',
+                status: 'completed',
+                targetDurationSeconds: data.job.targetDurationSeconds,
+                actualDurationSeconds: data.job.actualDurationSeconds,
+                jobId: data.job.jobId,
+                aspectRatio: data.job.aspectRatio,
+                style: data.job.style,
+                thumbnailUrl: data.job.thumbnailUrl,
+                outputUrl: data.job.finalVideoUrl,
+                summary: data.job.headline || data.job.statusMessage,
+                creditCost: data.job.estimatedCredits,
+                isFavorite: false,
+                isArchived: false,
+              });
+            } catch (saveErr) {
+              setErrorMsg(saveErr instanceof Error ? saveErr.message : 'Failed to save completed video project.');
+            }
           }
         } else if (data.job.phase === 'failed') {
           await refreshBilling();
@@ -240,7 +244,7 @@ export function VideoStudio({
     }, 2500);
 
     return () => clearInterval(timer);
-  }, [activeJob?.jobId, activeJob?.phase]);
+  }, [activeJob?.jobId, activeJob?.phase, user?.uid]);
 
   const handleProductUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
